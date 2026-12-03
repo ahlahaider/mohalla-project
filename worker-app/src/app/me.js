@@ -8,7 +8,7 @@ import { Screen, BottomNav, Say, L, P, Card, Chip, Avatar, RiseIn, row } from '.
 import { Ico, Tap } from '../ui/motion';
 import {
   UserCircle, Toolbox, Storefront, Key, Phone, Lifebuoy, SignOut, Trash, CaretRight, Check, Translate, Camera,
-  PencilSimple, MapPin, Coins, Bell,
+  PencilSimple, MapPin, Coins, Bell, Warning,
 } from '../ui/icons';
 import { prettyPhone } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -120,9 +120,10 @@ export default function Me() {
             </View>
           </View>
         </Card>
-        <Row i={5} icon={Lifebuoy} tone="saffron" k="navHelp" onPress={() => router.push('/help')} />
-        <Row i={6} icon={SignOut} tone="ink" k="logout" onPress={async () => { await logout(); router.replace('/welcome'); }} />
-        <Row i={7} icon={Trash} tone="chilli" k="setClose" danger onPress={() => router.push('/settings/close')} />
+        <Row i={5} icon={Warning} tone="chilli" k="reportUserTitle" hint="reportUserHint" onPress={() => router.push('/report')} />
+        <Row i={6} icon={Lifebuoy} tone="saffron" k="navHelp" onPress={() => router.push('/help')} />
+        <Row i={7} icon={SignOut} tone="ink" k="logout" onPress={async () => { await logout(); router.replace('/welcome'); }} />
+        <Row i={8} icon={Trash} tone="chilli" k="setClose" danger onPress={() => router.push('/settings/close')} />
       </View>
     </Screen>
   );

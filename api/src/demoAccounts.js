@@ -10,9 +10,9 @@ const NAMES = {
 };
 const area = (a) => NAMES[a] || a;
 const out = [];
-out.push(`Everyone logs in with **PIN ${PIN}**. Admin: \`${ADMIN.phone}\` with password \`${ADMIN.password}\` at /admin/login.`, '');
-out.push('### Customers (website)', '', '| Name | Number | Lives in |', '| --- | --- | --- |');
-for (const c of CUSTOMERS) out.push(`| ${c.name} | \`${pretty(c.phone)}\` | ${area(c.area)} |`);
+out.push(`Everyone logs in with **PIN ${PIN}**: customers with their username on the website, workers with their number in the worker app. Admin: \`${ADMIN.phone}\` with password \`${ADMIN.password}\` at /admin/login.`, '');
+out.push('### Customers (website: username + PIN)', '', '| Name | Username | Email | Lives in |', '| --- | --- | --- | --- |');
+for (const c of CUSTOMERS) out.push(`| ${c.name} | \`${c.username}\` | ${c.email} | ${area(c.area)} |`);
 out.push('', '### Workers (worker app), by service', '');
 const roster = workers();
 for (const cat of CATEGORIES) {

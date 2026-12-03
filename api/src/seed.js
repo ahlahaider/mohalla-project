@@ -38,6 +38,7 @@ const describe = (cat, i) => `${SERVICE[cat].problems[i % 4]}. ${SERVICE[cat].de
 const quoteAmount = (cat, i) => roundTo(SERVICE[cat].price * (1.3 + (i % 5) * 0.35));
 
 await mongoose.connect(config.mongoUri);
+await User.syncIndexes(); // indexes in line with the model (optional customer phone, username, email)
 await Promise.all([User, Job, Review, Dispute, Vouch, Report, Otp, Photo].map((m) => m.deleteMany({})));
 const [pinHash, adminHash] = await Promise.all([bcrypt.hash(PIN, 10), bcrypt.hash(ADMIN.password, 10)]);
 
@@ -45,7 +46,7 @@ const [pinHash, adminHash] = await Promise.all([bcrypt.hash(PIN, 10), bcrypt.has
 await User.create({ role: 'admin', name: ADMIN.name, phone: ADMIN.phone, passwordHash: adminHash, area: 'pechs' });
 
 const customers = await User.insertMany(CUSTOMERS.map((c, i) => ({
-  role: 'customer', name: c.name, phone: c.phone, passwordHash: pinHash, area: c.area, language: c.language || 'en',
+  role: 'customer', name: c.name, username: c.username, email: c.email, emailVerifiedAt: new Date(), phone: c.phone, passwordHash: pinHash, area: c.area, language: c.language || 'en',
   address: i % 2 === 0 ? ADDRESS[c.area] : undefined, // half have a saved address (fills the request form)
 })));
 
@@ -250,7 +251,10 @@ const vouches = [
 ];
 // (phone prefixes follow CATEGORIES order in rules.js; skip any pair that doesn't resolve)
 await Vouch.insertMany(vouches.map(([a, b]) => [byPhone(a), byPhone(b)]).filter(([a, b]) => a && b && !a._id.equals(b._id)).map(([a, b]) => ({ from: a._id, to: b._id })));
-await Report.create({ from: byPhone('03005555555')._id, against: byPhone('03241111111')._id, reason: 'Asked for extra cash outside the app.' });
+await Report.insertMany([
+  { from: byPhone('03005555555')._id, against: byPhone('03241111111')._id, reason: 'Asked for extra cash outside the app.', status: 'open' },
+  { from: byPhone('03111111111')._id, against: byPhone('03007777777')._id, reason: 'Wrong address given twice before cancelling.', status: 'closed' },
+]);
 
 const count = (s) => jobs.filter((j) => j.status === s).length;
 console.log(`Seeded ${customers.length} customers, ${workers.length} workers, ${jobs.length} jobs (${count('requested')} new requests, ${count('open')} posted jobs taking prices), ${reviews.length} ratings, ${disputes.length} problem reports.`);

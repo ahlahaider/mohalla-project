@@ -27,7 +27,7 @@ router.patch('/me', requireAuth('customer'), asyncRoute(async (req, res) => {
     req.user.photoUrl = photoUrl || undefined;
   }
   await req.user.save();
-  res.json({ user: { ...req.user.toPublic(), phone: req.user.phone, address: req.user.address, language: req.user.language } });
+  res.json({ user: { ...req.user.toPublic(), phone: req.user.phone, username: req.user.username, email: req.user.email, address: req.user.address, language: req.user.language } });
 }));
 
 // GET /api/users/:id/reviews

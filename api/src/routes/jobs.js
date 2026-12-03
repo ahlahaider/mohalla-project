@@ -157,6 +157,7 @@ router.get('/mine', requireAuth('customer', 'worker'), asyncRoute(async (req, re
       id: j._id, status: j.status, mode: j.mode, category: j.category, description: j.description,
       area: j.area, preferredTime: j.preferredTime, updatedAt: j.updatedAt, expiresAt: j.expiresAt, completedAt: j.completedAt,
       customer: j.customer?.name, worker: j.worker?.name, total: agreementTotal(j.agreement),
+      otherId: (iAmWorker ? j.customer : j.worker)?._id,
       otherPhotoUrl: (iAmWorker ? j.customer : j.worker)?.photoUrl,
       quotesCount: j.quotes.length,
       waitingForCustomer: j.agreement.some((e) => e.status === 'proposed'),

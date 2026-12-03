@@ -19,10 +19,20 @@ export const config = {
   //   'meta'   = WhatsApp message through Meta's WhatsApp Cloud API.
   // To switch SMS to a real service later: add a sender in src/lib/otp.js and
   // change OTP_SMS_MODE. Nothing else in the app needs to change.
+  // Customers get their codes by EMAIL (see gmail below); workers by SMS or WhatsApp.
+  //   OTP_EMAIL_MODE: 'gmail' (default) sends a real email; 'demo' sends nothing and shows the code.
   otp: {
+    emailMode: env.OTP_EMAIL_MODE === 'demo' ? 'demo' : 'gmail',
     smsMode: env.OTP_SMS_MODE || 'demo',
     whatsappMode: env.OTP_WHATSAPP_MODE || 'demo',
     demoCode: '1234',
+  },
+
+  // The Gmail account that sends customers their codes (see README: "Email codes").
+  // Use a Google App Password, never the account's normal password.
+  gmail: {
+    user: env.GMAIL_USER,
+    appPassword: env.GMAIL_APP_PASSWORD,
   },
 
   // Only needed when OTP_WHATSAPP_MODE=twilio (see README: "WhatsApp codes").

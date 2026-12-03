@@ -301,6 +301,24 @@ const S = {
   youVouchFor: ['You vouch for', 'Aap in ki zamanat dete hain', 'آپ ان کی ضمانت دیتے ہیں'],
   takeBack: ['Take back', 'Wapas lein', 'واپس لیں'],
 
+  // ---- report a user (standalone) ----
+  reportUserTitle: ['Report someone', 'Kisi ki shikayat karein', 'کسی کی شکایت کریں'],
+  reportUserSub: ['Tell Mohalla if someone broke the rules or felt unsafe.', 'Agar kisi ne usool tora ya khatra mehsoos hua to Mohalla ko batayein.', 'اگر کسی نے اصول توڑا یا خطرہ محسوس ہوا تو محلہ کو بتائیں۔'],
+  reportUserHint: ['By mobile number or from your jobs', 'Mobile number ya aap ke kaam se', 'موبائل نمبر یا آپ کے کام سے'],
+  reportWhoQ: ['Who are you reporting?', 'Kis ki shikayat kar rahe hain?', 'کس کی شکایت کر رہے ہیں؟'],
+  reportRecent: ['From your jobs', 'Aap ke kaam se', 'آپ کے کام سے'],
+  reportByPhone: ['Or enter mobile number', 'Ya mobile number likhein', 'یا موبائل نمبر لکھیں'],
+  reportWhyQ: ['What happened?', 'Kya hua?', 'کیا ہوا؟'],
+  rCash: ['Refused agreed cash or left', 'Tay shuda paise nahi diye', 'طے شدہ پیسے نہیں دیے'],
+  rFake: ['Wrong info or fake request', 'Ghalat maloomat ya jaali darkhwast', 'غلط معلومات یا جعلی درخواست'],
+  rRude: ['Rude or unsafe behaviour', 'Badtameezi ya khatra', 'بدتمیزی یا خطرہ'],
+  rOther: ['Something else', 'Kuch aur', 'کچھ اور'],
+  reportDetails: ['Tell us what happened', 'Tafseel batayein', 'تفصیل بتائیں'],
+  reportSafetyLabel: ['This is a safety issue', 'Yeh hifazat ka masla hai', 'یہ حفاظت کا مسئلہ ہے'],
+  reportSafetyHint: ['Pauses their account right away while Mohalla checks. In danger? Call 15.', 'Jab tak Mohalla check kare, un ka account foran ruk jayega. Khatra ho to 15 par call karein.', 'جب تک محلہ چیک کرے، ان کا اکاؤنٹ فوراً رک جائے گا۔ خطرہ ہو تو 15 پر کال کریں۔'],
+  reportDoneTitle: ['Report sent to Mohalla', 'Shikayat Mohalla ko bhej di gayi', 'شکایت محلہ کو بھیج دی گئی'],
+  reportDoneNote: ['Our team will review your report for {name}.', 'Hamari team {name} ke khilaf aap ki shikayat check karegi.', 'ہماری ٹیم {name} کے خلاف آپ کی شکایت چیک کرے گی۔'],
+
   // ---- help ----
   howTitle: ['How Mohalla works for you', 'Mohalla aap ke liye kaise kaam karta hai', 'محلہ آپ کے لیے کیسے کام کرتا ہے'],
   hw1: ['Keep “working today” on so customers find you', '“Aaj kaam par hoon” chalu rakhein taake customer aap ko dhoondein', '“آج کام پر ہوں” چالو رکھیں تاکہ کسٹمر آپ کو ڈھونڈیں'],

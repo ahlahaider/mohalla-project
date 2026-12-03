@@ -19,8 +19,15 @@ const workerProfileSchema = new Schema({
 const userSchema = new Schema({
   role: { type: String, enum: ['customer', 'worker', 'admin'], required: true },
   name: { type: String, required: true, trim: true },
-  phone: { type: String, required: true, unique: true }, // one account per phone
-  // Customers: a hashed 4-digit PIN. Workers and admin: a hashed password (for now).
+  // One account per phone. Customers give theirs when they sign up (so workers can
+  // call them); it is optional in the database only for safety (sparse index below).
+  phone: { type: String, required() { return this.role !== 'customer'; } },
+  // Customers log in with a username + PIN; the email (checked with a code) is
+  // where "forgot PIN" codes go. Both are stored lower-case.
+  username: { type: String, trim: true, lowercase: true },
+  email: { type: String, trim: true, lowercase: true },
+  emailVerifiedAt: Date,
+  // Customers and workers: a hashed 4-digit PIN. Admin: a hashed password.
   // Hidden by default so it is never sent back by accident.
   passwordHash: { type: String, required: true, select: false },
   failedLogins: { type: Number, default: 0 }, // wrong PINs in a row (see PIN_LOCK in rules.js)
@@ -61,6 +68,10 @@ const userSchema = new Schema({
 
   workerProfile: workerProfileSchema,
 }, { timestamps: true });
+
+userSchema.index({ phone: 1 }, { unique: true, sparse: true });
+userSchema.index({ username: 1 }, { unique: true, sparse: true });
+userSchema.index({ email: 1 }, { unique: true, sparse: true });
 
 // The safe, public version of a user: what other people are allowed to see.
 userSchema.methods.toPublic = function toPublic() {

@@ -23,9 +23,13 @@ export default function Admin() {
 
 function Disputes() {
   const L = useLang();
+  const [status, setStatus] = useState('open');
   const [disputes, setDisputes] = useState(null);
   const [error, setError] = useState('');
-  const load = useCallback(() => api('/disputes?status=open').then((d) => setDisputes(d.disputes)).catch((e) => setError(e.message)), []);
+  const load = useCallback(
+    () => api(`/disputes?status=${status}`).then((d) => setDisputes(d.disputes)).catch((e) => setError(e.message)),
+    [status],
+  );
   useEffect(() => { load(); }, [load]);
 
   async function rule(id, outcome, againstId) {
@@ -38,62 +42,82 @@ function Disputes() {
     }
   }
 
-  if (!disputes) return error ? <p className="error">{error}</p> : null;
   return (
     <>
+      <div className="tabs">
+        {[['open', 'Open'], ['closed', 'Closed'], ['all', 'All']].map(([k, label]) => (
+          <button key={k} className={status === k ? 'on' : ''} onClick={() => { setDisputes(null); setStatus(k); }}>{label}</button>
+        ))}
+      </div>
       {error && <p className="error">{error}</p>}
-      {disputes.length === 0 && <p className="muted">No open disputes.</p>}
-      {disputes.map((d) => (
-        <div key={d.id} className="card">
-          <div className="row spread">
-            <h2>{L.dispute(d.type)}</h2>
-            <span className="muted">opened {new Date(d.createdAt).toLocaleString()} · reply by {new Date(d.respondBy).toLocaleString()}</span>
-          </div>
-          <p>
-            <strong>{d.openedBy.name}</strong> ({d.openedBy.role}, {d.openedBy.strikes} strikes) vs{' '}
-            <strong>{d.against.name}</strong> ({d.against.role}, {d.against.strikes} strikes)
-          </p>
-
-          <div className="grid2" style={{ alignItems: 'start' }}>
-            <div>
-              <h3>Statements</h3>
-              {d.statements.map((s, i) => (
-                <div key={i} className="entry" style={{ display: 'block' }}>
-                  <strong>{s.by}</strong> <span className="muted">{new Date(s.at).toLocaleString()}</span>
-                  <p>{s.text}</p>
-                  {s.evidenceUrls?.length > 0 && (
-                    <div className="thumbs">{s.evidenceUrls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" title="Open photo"><img src={u} alt="Evidence" /></a>)}</div>
-                  )}
+      {!disputes ? null : (
+        <>
+          {disputes.length === 0 && <p className="muted">No {status === 'all' ? '' : `${status} `}disputes.</p>}
+          {disputes.map((d) => (
+            <div key={d.id} className="card">
+              <div className="row spread">
+                <div className="row">
+                  <h2>{L.dispute(d.type)}</h2>
+                  <StatusChip status={d.status} />
                 </div>
-              ))}
-            </div>
-            <div>
-              <h3>The record</h3>
-              {d.record?.agreement.map((e) => (
-                <div key={e._id} className={`entry ${e.status}`}>
-                  <span>
-                    {L.entry(e.kind)} {e.scope && `· ${e.scope}`}
-                    {e.billPhotoUrl && <a className="thumbs" href={e.billPhotoUrl} target="_blank" rel="noreferrer" title="Open the shop bill"><img src={e.billPhotoUrl} alt="Shop bill" /></a>}
-                  </span>
-                  <span>{rupees(e.amount)} <StatusChip status={e.status} /></span>
-                </div>
-              ))}
-              <div className="entry"><strong>Agreed total</strong><strong>{rupees(d.record?.total)}</strong></div>
-              <p className="muted">
-                Paid: customer says {rupees(d.record?.payment?.customerAmount)}, worker says {rupees(d.record?.payment?.workerAmount)}
-                {d.record?.onTime != null && ` · on time: ${d.record.onTime ? 'yes' : 'no'}`}
+                <span className="muted">opened {new Date(d.createdAt).toLocaleString()} · reply by {new Date(d.respondBy).toLocaleString()}</span>
+              </div>
+              <p>
+                <strong>{d.openedBy.name}</strong> ({d.openedBy.role}, {d.openedBy.strikes} strikes) vs{' '}
+                <strong>{d.against.name}</strong> ({d.against.role}, {d.against.strikes} strikes)
               </p>
-            </div>
-          </div>
 
-          <div className="row" style={{ marginTop: 8 }}>
-            <button className="stop" onClick={() => rule(d.id, 'upheld', d.against.id)}>Record supports {d.openedBy.name}: strike {d.against.name}</button>
-            <button className="stop" onClick={() => rule(d.id, 'upheld', d.openedBy.id)}>Record supports {d.against.name}: strike {d.openedBy.name}</button>
-            <button onClick={() => rule(d.id, 'unresolved')}>Unresolved (no strike)</button>
-            <button onClick={() => rule(d.id, 'settled')}>Settled between them</button>
-          </div>
-        </div>
-      ))}
+              <div className="grid2" style={{ alignItems: 'start' }}>
+                <div>
+                  <h3>Statements</h3>
+                  {d.statements.map((s, i) => (
+                    <div key={i} className="entry" style={{ display: 'block' }}>
+                      <strong>{s.by}</strong> <span className="muted">{new Date(s.at).toLocaleString()}</span>
+                      <p>{s.text}</p>
+                      {s.evidenceUrls?.length > 0 && (
+                        <div className="thumbs">{s.evidenceUrls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" title="Open photo"><img src={u} alt="Evidence" /></a>)}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <h3>The record</h3>
+                  {d.record?.agreement.map((e) => (
+                    <div key={e._id} className={`entry ${e.status}`}>
+                      <span>
+                        {L.entry(e.kind)} {e.scope && `· ${e.scope}`}
+                        {e.billPhotoUrl && <a className="thumbs" href={e.billPhotoUrl} target="_blank" rel="noreferrer" title="Open the shop bill"><img src={e.billPhotoUrl} alt="Shop bill" /></a>}
+                      </span>
+                      <span>{rupees(e.amount)} <StatusChip status={e.status} /></span>
+                    </div>
+                  ))}
+                  <div className="entry"><strong>Agreed total</strong><strong>{rupees(d.record?.total)}</strong></div>
+                  <p className="muted">
+                    Paid: customer says {rupees(d.record?.payment?.customerAmount)}, worker says {rupees(d.record?.payment?.workerAmount)}
+                    {d.record?.onTime != null && ` · on time: ${d.record.onTime ? 'yes' : 'no'}`}
+                  </p>
+                </div>
+              </div>
+
+              {d.status === 'open' ? (
+                <div className="row" style={{ marginTop: 8 }}>
+                  <button className="stop" onClick={() => rule(d.id, 'upheld', d.against.id)}>Record supports {d.openedBy.name}: strike {d.against.name}</button>
+                  <button className="stop" onClick={() => rule(d.id, 'upheld', d.openedBy.id)}>Record supports {d.against.name}: strike {d.openedBy.name}</button>
+                  <button onClick={() => rule(d.id, 'unresolved')}>Unresolved (no strike)</button>
+                  <button onClick={() => rule(d.id, 'settled')}>Settled between them</button>
+                </div>
+              ) : d.ruling && (
+                <div className="entry" style={{ marginTop: 8, display: 'block' }}>
+                  <strong>Ruling ({L.status(d.status)}):</strong>{' '}
+                  {d.ruling.againstName ? `Strike against ${d.ruling.againstName}` : 'No strike'}{' '}
+                  <span className="muted">· {new Date(d.ruling.at).toLocaleString()}</span>
+                  {d.ruling.note && <p className="muted" style={{ marginTop: 4 }}>“{d.ruling.note}”</p>}
+                </div>
+              )}
+            </div>
+          ))}
+        </>
+      )}
     </>
   );
 }
@@ -153,21 +177,46 @@ function Users() {
 }
 
 function Reports() {
-  const [reports, setReports] = useState([]);
-  const load = useCallback(() => api('/admin/reports').then((d) => setReports(d.reports)), []);
+  const [status, setStatus] = useState('open');
+  const [reports, setReports] = useState(null);
+  const [error, setError] = useState('');
+  const load = useCallback(
+    () => api(`/admin/reports?status=${status}`).then((d) => setReports(d.reports)).catch((e) => setError(e.message)),
+    [status],
+  );
   useEffect(() => { load(); }, [load]);
+
+  const setReportStatus = (id, next) =>
+    api(`/admin/reports/${id}`, { method: 'PATCH', body: { status: next } }).then(load).catch((e) => setError(e.message));
+
   return (
     <>
-      {reports.length === 0 && <p className="muted">No open reports.</p>}
-      {reports.map((r) => (
-        <div key={r._id} className="card row spread">
-          <div>
-            <strong>{r.from?.name}</strong> reported <strong>{r.against?.name}</strong> ({r.against?.status}){r.safety && <span className="chip red"> safety</span>}
-            <p>{r.reason}</p>
-          </div>
-          <button onClick={() => api(`/admin/reports/${r._id}`, { method: 'PATCH' }).then(load)}>Close</button>
-        </div>
-      ))}
+      <div className="tabs">
+        {[['open', 'Open'], ['closed', 'Closed'], ['all', 'All']].map(([k, label]) => (
+          <button key={k} className={status === k ? 'on' : ''} onClick={() => { setReports(null); setStatus(k); }}>{label}</button>
+        ))}
+      </div>
+      {error && <p className="error">{error}</p>}
+      {!reports ? null : (
+        <>
+          {reports.length === 0 && <p className="muted">No {status === 'all' ? '' : `${status} `}reports.</p>}
+          {reports.map((r) => (
+            <div key={r._id} className="card row spread">
+              <div>
+                <strong>{r.from?.name}</strong> ({r.from?.role}) reported{' '}
+                <strong>{r.against?.name}</strong> ({r.against?.role}, {r.against?.status}){' '}
+                <span className={`chip ${r.status === 'open' ? 'gold' : 'green'}`}>{r.status}</span>
+                {r.safety && <span className="chip red"> safety</span>}
+                <div className="muted">{new Date(r.createdAt).toLocaleString()}</div>
+                <p style={{ marginTop: 4 }}>{r.reason}</p>
+              </div>
+              {r.status === 'open'
+                ? <button onClick={() => setReportStatus(r._id, 'closed')}>Close</button>
+                : <button onClick={() => setReportStatus(r._id, 'open')}>Reopen</button>}
+            </div>
+          ))}
+        </>
+      )}
     </>
   );
 }

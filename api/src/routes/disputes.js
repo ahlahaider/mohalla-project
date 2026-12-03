@@ -28,14 +28,25 @@ router.post('/:id/statements', requireAuth('customer', 'worker'), asyncRoute(asy
   res.status(201).json({ statements: dispute.statements.length });
 }));
 
-// GET /api/disputes?status=open — admin queue, with the job record attached
+// GET /api/disputes?status=open|closed|all — admin queue, with the job record attached
 // so the admin can compare claims against it on one screen.
 router.get('/', requireAuth('admin'), asyncRoute(async (req, res) => {
-  const disputes = await Dispute.find({ status: req.query.status || 'open' })
-    .sort({ createdAt: 1 })
+  const status = req.query.status || 'open';
+  const filter = status === 'all'
+    ? {}
+    : status === 'closed'
+      ? { status: { $in: ['upheld', 'unresolved', 'settled'] } }
+      : { status };
+  const sort = status === 'open' ? { createdAt: 1 } : { updatedAt: -1 };
+
+  const disputes = await Dispute.find(filter)
+    .sort(sort)
+    .limit(100)
     .populate('openedBy', 'name role strikes')
     .populate('against', 'name role strikes')
     .populate('statements.by', 'name role')
+    .populate('ruling.against', 'name role')
+    .populate('ruling.admin', 'name')
     .populate('job');
 
   res.json({
@@ -49,7 +60,13 @@ router.get('/', requireAuth('admin'), asyncRoute(async (req, res) => {
         agreement: d.job.agreement, total: agreementTotal(d.job.agreement), payment: d.job.payment,
         onTime: d.job.onTime, completedAt: d.job.completedAt,
       },
-      ruling: d.ruling,
+      ruling: d.ruling?.at ? {
+        against: d.ruling.against?._id,
+        againstName: d.ruling.against?.name,
+        note: d.ruling.note,
+        adminName: d.ruling.admin?.name,
+        at: d.ruling.at,
+      } : undefined,
     })),
   });
 }));

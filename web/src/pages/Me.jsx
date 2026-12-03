@@ -1,7 +1,7 @@
 // "Me": the customer's settings (bottom bar). Each setting is its own small screen:
 //   /me/details  name, home area, saved address
 //   /me/pin      change PIN (current PIN, then the new one twice)
-//   /me/phone    change mobile number (code sent to the new number)
+//   /me/phone    change mobile number (SMS or WhatsApp code sent to the new number)
 //   /me/close    close my account
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -45,7 +45,9 @@ export default function Me() {
           <Avatar name={user.name} photoUrl={user.photoUrl} />
           <div style={{ flex: 1 }}>
             <b style={{ fontSize: 20 }}>{user.name}</b>
-            <div className="muted" style={{ fontWeight: 700 }}>{prettyPhone(user.phone)}</div>
+            {user.username && <div style={{ fontWeight: 800, color: 'var(--henna)' }}>@{user.username}</div>}
+            {user.phone && <div className="muted" style={{ fontWeight: 700 }}>{prettyPhone(user.phone)}</div>}
+            {user.email && <div className="muted" style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{user.email}</div>}
           </div>
           <CaretRight size={22} weight="bold" />
         </Link>
@@ -65,12 +67,13 @@ export default function Me() {
               <span className="door-hint">{lang === 'en' ? 'English → Roman Urdu' : 'Roman Urdu → English'}</span>
             </span>
           </button>
-          <Row i={3} to="/help" icon={Lifebuoy} tone="saffron" k="navHelp" />
+          <Row i={3} to="/report" icon={Warning} tone="chilli" k="reportUserNav" hint="reportUserNavHint" />
+          <Row i={4} to="/help" icon={Lifebuoy} tone="saffron" k="navHelp" />
           <button type="button" className="door moves" style={{ minHeight: 76 }} onClick={() => { logout(); navigate('/', { replace: true }); }}>
             <Ico icon={SignOut} tone="ink" size={24} box={46} motion="wiggle" />
             <span className="door-text"><Say k="logout" className="door-title" /></span>
           </button>
-          <Row i={4} to="/me/close" icon={Trash} tone="chilli" k="setClose" danger />
+          <Row i={5} to="/me/close" icon={Trash} tone="chilli" k="setClose" danger />
         </div>
       </main>
       <BottomNav />

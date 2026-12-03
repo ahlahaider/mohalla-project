@@ -4,49 +4,52 @@
 
 ## Things to try
 
+Customers log in on the website with a **username** (their first name in small letters, e.g. `sana`) and PIN `1234`. Workers log in to the worker app with their **number** and PIN `1234`.
+
+
 | To see… | Log in as | Where |
 | --- | --- | --- |
 | Workers for any service in any area (2–5 each) | anyone, or not logged in | Website home → pick a service → change area |
 | A worker's new request (every worker has one) | any worker, e.g. **Ahmed Painter `0326 1111111`** | Worker app → Jobs |
 | Sending a price on a posted job | e.g. Rashid `0311 1111111` (Khadija's light job), or any worker under **Near you** | Worker app → Near you |
-| Picking between workers' prices | **Sana `0300 1111111`** (plumber job with 3 prices) | Website → My jobs → the job "Waiting for prices" |
-| A price waiting for the customer's OK | Sana, Bilal `0300 2222222`, Khadija `0300 3333333` (red "Needs your OK") | Website → My jobs |
-| Work going on → "Is the work finished?" → pay and rate | Bilal, Saad `0301 3333333` | Website → My jobs |
+| Picking between workers' prices | **Sana (`sana`)** (plumber job with 3 prices) | Website → My jobs → the job "Waiting for prices" |
+| A price waiting for the customer's OK | `sana`, `bilal`, `khadija` (red "Needs your OK") | Website → My jobs |
+| Work going on → "Is the work finished?" → pay and rate | `bilal`, `saad` | Website → My jobs |
 | Worker confirming cash and rating the customer | Shabana Bibi `0311 3333333`, Adnan Electrician `0321 4444444` ("Work done: confirm cash") | Worker app → Jobs |
 | Worker's turn to send a price (visit charge or full price) | Javed Plumber `0320 1111111`, Hanif Mistri `0323 3333333` ("Your turn: send price") | Worker app → Jobs |
 | Price agreed: add a part with a bill photo, or extra work | Naeem Sanitary Works `0320 2222222`, Bilal Electric `0321 1111111` | Worker app → Jobs → the job |
 | Answering a problem report as a worker | **Faisal AC Repair `0327 1111111`** (Bilal says the AC still isn't cooling) | Worker app → My earnings → Last jobs → Bilal |
-| Answering a problem report as a customer | **Saad `0301 3333333`** (Javed says he was paid less) | Website → My jobs |
-| "You picked Ahmed" (a posted job already picked) | Saad | Website → My jobs → painter job |
+| Answering a problem report as a customer | **Saad (`saad`)** (Javed says he was paid less) | Website → My jobs |
+| "You picked Ahmed" (a posted job already picked) | `saad` | Website → My jobs → painter job |
 | Earnings, ratings, vouching unlocked | the first worker of each service (`03xx 1111111`, 70+ jobs) | Worker app → My earnings |
 | A brand-new worker (no ratings, vouching locked) | the sixth worker of each service (`03xx 6666666`) | Worker app |
-| Admin: disputes to rule on, a report, users | admin `0300 0000000`, password `password123` | Website `/admin/login` |
+| Admin: disputes to rule on, open and closed reports, users | admin `0300 0000000`, password `password123` | Website `/admin/login` |
 
 Worker numbers follow the service: plumber `0320…`, electrician `0321…`, cleaner `0322…`, carpenter `0323…`, mechanic `0324…`, pest control `0325…`, painter `0326…`, AC repair `0327…`; then `1111111` (most experienced) to `6666666` (brand new). The original demo workers (`0311 1111111` Rashid … `0311 8888888` Naveed) are there too.
 
 ## All accounts
 
-Everyone logs in with **PIN 1234**. Admin: `03000000000` with password `password123` at /admin/login.
+Everyone logs in with **PIN 1234**: customers with their username on the website, workers with their number in the worker app. Admin: `03000000000` with password `password123` at /admin/login.
 
-### Customers (website)
+### Customers (website: username + PIN)
 
-| Name | Number | Lives in |
-| --- | --- | --- |
-| Sana Qureshi | `0300 1111111` | Gulshan-e-Iqbal |
-| Bilal Ahmed | `0300 2222222` | DHA |
-| Khadija Khan | `0300 3333333` | PECHS |
-| Ayesha Siddiqui | `0300 4444444` | Clifton |
-| Hassan Raza | `0300 5555555` | Saddar |
-| Fatima Noor | `0300 6666666` | Bahadurabad |
-| Omar Farooq | `0300 7777777` | Gulistan-e-Jauhar |
-| Zainab Ali | `0300 8888888` | North Nazimabad |
-| Mariam Khan | `0300 9999999` | Nazimabad |
-| Danish Iqbal | `0301 1111111` | Korangi |
-| Hina Baig | `0301 2222222` | Malir |
-| Saad Qureshi | `0301 3333333` | DHA |
-| Amna Tariq | `0301 4444444` | Clifton |
-| Usman Sheikh | `0301 5555555` | PECHS |
-| Rabia Hameed | `0301 6666666` | Gulshan-e-Iqbal |
+| Name | Username | Email | Lives in |
+| --- | --- | --- | --- |
+| Sana Qureshi | `sana` | sana@example.com | Gulshan-e-Iqbal |
+| Bilal Ahmed | `bilal` | bilal@example.com | DHA |
+| Khadija Khan | `khadija` | khadija@example.com | PECHS |
+| Ayesha Siddiqui | `ayesha` | ayesha@example.com | Clifton |
+| Hassan Raza | `hassan` | hassan@example.com | Saddar |
+| Fatima Noor | `fatima` | fatima@example.com | Bahadurabad |
+| Omar Farooq | `omar` | omar@example.com | Gulistan-e-Jauhar |
+| Zainab Ali | `zainab` | zainab@example.com | North Nazimabad |
+| Mariam Khan | `mariam` | mariam@example.com | Nazimabad |
+| Danish Iqbal | `danish` | danish@example.com | Korangi |
+| Hina Baig | `hina` | hina@example.com | Malir |
+| Saad Qureshi | `saad` | saad@example.com | DHA |
+| Amna Tariq | `amna` | amna@example.com | Clifton |
+| Usman Sheikh | `usman` | usman@example.com | PECHS |
+| Rabia Hameed | `rabia` | rabia@example.com | Gulshan-e-Iqbal |
 
 ### Workers (worker app), by service
 

@@ -131,8 +131,9 @@ function ContactCard({ job, l }) {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Action icon={Phone} label={t('call')} face={C.saffron} edge={C.saffronDeep} ink={C.ink} motion="ring" onPress={() => open(`tel:${phone}`)} />
-          <Action icon={WhatsappLogo} label={t('whatsapp')} face={C.wa} edge={C.waDeep} ink="#fff" motion="wiggle" onPress={() => open(`https://wa.me/92${phone.slice(1)}`)} />
+          {/* Customers who signed up with only an email have no number to call. */}
+          {phone && <Action icon={Phone} label={t('call')} face={C.saffron} edge={C.saffronDeep} ink={C.ink} motion="ring" onPress={() => open(`tel:${phone}`)} />}
+          {phone && <Action icon={WhatsappLogo} label={t('whatsapp')} face={C.wa} edge={C.waDeep} ink="#fff" motion="wiggle" onPress={() => open(`https://wa.me/92${phone.slice(1)}`)} />}
           <Action icon={MapTrifold} label={t('map')} face={C.card} edge={C.line} ink={C.ink} motion="roll" onPress={() => open(mapUrl)} />
         </View>
       </View>

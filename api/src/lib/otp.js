@@ -1,9 +1,11 @@
 // Making and sending one-time codes. The routes don't know HOW a code is
 // sent: they call sendCode(), and the mode in config.js decides.
+// Customers: email (lib/email.js). Workers: SMS or WhatsApp.
 // Adding real SMS later = one more sender function here + OTP_SMS_MODE.
 import crypto from 'node:crypto';
 import { config } from '../config.js';
 import { httpError } from './http.js';
+import { sendEmailCode } from './email.js';
 
 export const OTP = {
   length: 4,          // 4 digits: easy to read off a message and type
@@ -12,9 +14,9 @@ export const OTP = {
   resendSeconds: 30,  // wait before asking for another code
 };
 
-export const CHANNELS = ['sms', 'whatsapp'];
+export const CHANNELS = ['sms', 'whatsapp', 'email'];
 
-export const modeFor = (channel) => (channel === 'sms' ? config.otp.smsMode : config.otp.whatsappMode);
+export const modeFor = (channel) => ({ email: config.otp.emailMode, sms: config.otp.smsMode }[channel] || config.otp.whatsappMode);
 
 // Demo mode always uses the same code so the presenter (and tests) know it.
 export function makeCode(channel) {
@@ -33,7 +35,8 @@ const messageText = (code) =>
   + 'Do not share this code. / Yeh code kisi ko na batayein.';
 
 // Sends the code. Returns { demo: true } when nothing was really sent.
-export async function sendCode({ phone, channel, code }) {
+export async function sendCode({ phone, email, channel, code }) {
+  if (channel === 'email') return sendEmailCode(email, code);
   const mode = modeFor(channel);
   if (mode === 'demo') return { demo: true };
   if (channel === 'whatsapp' && mode === 'twilio') return sendWithTwilio(phone, code);

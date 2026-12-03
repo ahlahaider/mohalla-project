@@ -24,13 +24,13 @@ Built phone-first for customers who may read slowly: big buttons and chips, an i
 | 1 Home: pick area, pick a service | `/` | No |
 | 2 Results with filter chips | `/find/:category` | No |
 | 3 Worker profile | `/workers/:id` | No |
-| 4 Log in / sign up (number → code → name → PIN) | `/login?returnTo=…` | — |
+| 4 Log in (username → PIN) / sign up (email + mobile number → emailed code → name → username → PIN) | `/login?returnTo=…` | — |
 | 5 Request: problem, day + time, address | `/workers/:id/request` | Yes |
 | 6 Job page: the price agreement timeline | `/jobs/:id` | Yes |
 | 7 Finish: on time? cash? stars | `/jobs/:id/finish` | Yes |
 | Post a job: workers nearby send prices, you pick one | `/find/:category/post` (then `/jobs/:id`) | Yes |
 | My jobs, Something wrong?, Help | `/jobs`, `/jobs/:id/problem`, `/help` | Yes (Help: no) |
-| Me: my details (name, home area, saved address), change PIN, change number, language, log out, close account | `/me`, `/me/details`, `/me/pin`, `/me/phone`, `/me/close` | Yes |
+| Me: my details (name, home area, saved address), change PIN, change number (SMS or WhatsApp code), language, report someone, log out, close account | `/me`, `/me/details`, `/me/pin`, `/me/phone`, `/report`, `/me/close` | Yes |
 
 Login only appears when someone taps "Ask [name] to come" or opens My jobs, and then sends them back where they were.
 
@@ -95,27 +95,47 @@ npm run seed                # fills the database with demo users and jobs (wipes
 npm run dev                 # starts the API on http://localhost:4000, restarts when you save
 ```
 `npm run seed` fills the database with demo data for every screen: 56 workers covering every service in every area, 15 customers, and jobs in every state. **[DEMO-DATA.md](DEMO-DATA.md) lists every account and what to try with each.** Everyone uses PIN `1234`. A few to start with:
-- Customers (website, number + PIN `1234`): `03001111111` (Sana), `03002222222` (Bilal), `03003333333` (Khadija)
+- Customers (website, username + PIN `1234`): `sana`, `bilal`, `khadija`
 - Workers (worker app, number + PIN `1234`): `03111111111` (Rashid, electrician: has a new request waiting), `03112222222` (Imran, plumber), `03113333333` (Shabana, cleaner)
 - Admin (website at `/admin/login`, password `password123`): `03000000000`
 
 Check it works: open http://localhost:4000/api/health. It should say `{"ok":true}`.
 
-### Login: number + PIN, with sign-up codes (customers and workers)
-Nobody gets a password (except admin). The first time, people enter their number, choose **WhatsApp or SMS** for a 4-number code, then their details and a 4-number PIN. After that it is just number + PIN. 5 wrong PINs lock the number for 10 minutes (`PIN_LOCK` in `api/src/lib/rules.js`).
+### Login: customers use email + username, workers use their number
+Nobody gets a password (except admin). 5 wrong PINs lock the account for 10 minutes (`PIN_LOCK` in `api/src/lib/rules.js`).
 
-Each app tells the API which app it is, so a worker's number typed on the customer website (or a customer's number in the worker app) gets a clear "use the other app" message.
+- **Customers (website):** sign up with an **email and mobile number** (workers call or WhatsApp them on it after saying yes). A 4-number code is emailed to them; they type it in, then give their name, choose a **username** and make a 4-number **PIN**. After that it is just username + PIN. Forgot PIN: a code goes to the email saved on the account, then they make a new PIN. If they forget their username they can type their email or number in its place. Changing the number later (Me → Change mobile number) sends a **WhatsApp or SMS** code to the new number.
+- **Workers (worker app):** unchanged. They enter their mobile number, get a code by **WhatsApp or SMS**, fill in their work details and make a PIN. After that it is number + PIN.
+
+Each app tells the API which app it is, so a worker's number typed on the customer website (or a customer's username in the worker app) gets a clear "use the other app" message.
+
+Email codes are random, expire after 10 minutes, allow 5 wrong tries, and can be asked for again after 30 seconds (and at most 10 emails per computer per hour). Only a hash of the code is stored. A correct code becomes a 15-minute "ticket" that is used up when the account is made or the PIN is reset, so one code makes one account.
 
 How codes are sent is decided by **one setting per channel** in `api/.env`:
 
-| Setting | `demo` (default) | real sending |
+| Setting | `demo` | real sending |
 | --- | --- | --- |
-| `OTP_SMS_MODE` | No SMS is sent. The code is always `1234` and the app shows it on screen. | Future work: real SMS needs a paid service (Twilio or Firebase). |
-| `OTP_WHATSAPP_MODE` | Same as above. | `twilio` or `meta`: a real WhatsApp message (see below). |
+| `OTP_EMAIL_MODE` (customers) | No email is sent. The code is always `1234` and the website shows it on screen. Handy when there is no Gmail set up. | `gmail` (the default): a real email from the Gmail account below. |
+| `OTP_SMS_MODE` (workers; customers changing number) | Default. No SMS is sent; the code is always `1234` and the app shows it on screen. | Future work: real SMS needs a paid service (Twilio or Firebase). |
+| `OTP_WHATSAPP_MODE` (workers; customers changing number) | Default. Same as above. | `twilio` or `meta`: a real WhatsApp message (see below). |
 
-We say openly in the presentation that SMS codes are simulated, the same way ID checks are.
+### Email codes (customers)
+Codes are sent from a Gmail account using a Google **App Password** (not the account's normal password):
+1. Use a Gmail account for the project (a new one is best, not anyone's personal email). Turn on **2-Step Verification** for it.
+2. Open https://myaccount.google.com/apppasswords and create an App Password called `Mohalla`. Google shows 16 letters.
+3. Add both to `api/.env` (spaces in the App Password are fine):
+   ```
+   GMAIL_USER=the-project-account@gmail.com
+   GMAIL_APP_PASSWORD=abcd efgh ijkl mnop
+   ```
+4. Restart the API (`npm run dev` does not reload `.env` by itself).
+5. Sign up on the website with an email you can open. The code arrives in a few seconds; check Spam too.
 
-### WhatsApp codes (for the presentation)
+If the settings are missing the website says email codes are not set up yet; if Gmail refuses, it says the email could not be sent, and the real reason is printed in the API's terminal (`EAUTH` = wrong address or App Password; Google cancels App Passwords when the account's password is changed). Gmail limits how many emails an account can send per day, which is plenty for a class project.
+
+The demo customers' emails end in `@example.com`, a name kept for examples, so "Forgot PIN" for them sends nothing anyone can read. Make your own account to try it with a real email.
+
+### WhatsApp codes for workers (for the presentation)
 Pick **one** of these. Twilio is quicker to set up.
 
 **Option A: Twilio WhatsApp sandbox (free trial)**
@@ -166,15 +186,15 @@ npm test
 ```
 - `rules.test.js` checks the trust rules (no database needed).
 - `app.test.js` checks the API starts and protected routes refuse users who aren't logged in (no database needed).
-- `flow.test.js` runs a whole job end to end: request → accept → visit charge → quote → part with bill → complete → payment → ratings → dispute → ruling. It needs its own database because it **wipes it**: create a second database in Atlas (e.g. `.../mohalla-test`) and run `TEST_MONGO_URI="mongodb+srv://.../mohalla-test" npm test`.
+- `flow.test.js` runs a whole job end to end: request → accept → visit charge → quote → part with bill → complete → payment → ratings → dispute → ruling. It also checks customer sign-up by email code and username, forgot PIN by email (with a fake Gmail, so nothing is really sent), workers' SMS codes, settings, and reports. It needs its own database because it **wipes it**: create a second database in Atlas (e.g. `.../mohalla-test`) and run `TEST_MONGO_URI="mongodb+srv://.../mohalla-test" npm test`.
 
 ## API at a glance
 
 | Area | Routes |
 | --- | --- |
-| Auth | `POST /api/auth/phone` (has an account?), `POST /api/auth/otp/request`, `POST /api/auth/otp/verify`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/pin/reset`, `GET /api/auth/me` (each takes `app: 'customer' \| 'worker'`) |
+| Auth | `POST /api/auth/phone` (worker: has an account?), `POST /api/auth/check` (customer: is there an account with this username?), `POST /api/auth/username/free`, `POST /api/auth/otp/request` (customer sign-up and forgot PIN: `channel: 'email'`; workers, and anyone changing number: `sms` / `whatsapp`), `POST /api/auth/otp/verify`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/pin/reset`, `GET /api/auth/me` (each takes `app: 'customer' \| 'worker'`) |
 | Workers | `GET /api/workers` (filters: category, area, maxPrice, available, female), `GET /api/workers/:id`, `PATCH /api/workers/me`, `PATCH /api/workers/me/availability`, `GET /api/workers/me/summary?period=week\|month` (earnings + vouching) |
-| Settings | `PATCH /api/users/me` (customer name, area, address), `POST /api/auth/pin/change`, `POST /api/auth/phone/change` (after a code with purpose `change`), `POST /api/auth/close` |
+| Settings | `PATCH /api/users/me` (customer name, area, address), `POST /api/auth/pin/change`, `POST /api/auth/phone/change` (after an SMS / WhatsApp code with purpose `change`), `POST /api/auth/close` |
 | Posted jobs | `POST /api/jobs` with `mode: 'quotes'`, `GET /api/jobs/open` (worker: jobs near you), `GET /api/jobs/bids` (worker: my prices), `POST /api/jobs/:id/quotes`, `POST /api/jobs/:id/quotes/:quoteId/pick` |
 | Photos | `POST /api/photos` (`{ data: "data:image/jpeg;base64,…" }`), `GET /api/photos/:key` |
 | Jobs | `POST /api/jobs`, `GET /api/jobs/mine`, `GET /api/jobs/open`, `GET /api/jobs/:id`, `POST /api/jobs/:id/accept` · `decline` · `cancel` · `complete` · `payment` · `review` · `disputes` |
@@ -182,7 +202,8 @@ npm test
 | Agreement | `POST /api/jobs/:id/agreement`, `POST /api/jobs/:id/agreement/:entryId/accept` (or `reject`) |
 | Disputes | `POST /api/disputes/:id/statements`, `GET /api/disputes/mine`, `GET /api/disputes` (admin), `POST /api/disputes/:id/ruling` (admin) |
 | Vouches | `POST /api/vouches` (`{ phone }`), `POST /api/vouches/:workerId`, `DELETE /api/vouches/:workerId` |
-| Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id`, `GET /api/admin/reports`, `PATCH /api/admin/reports/:id`, `POST /api/reports` |
+| Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id`, `GET /api/admin/reports?status=open\|closed\|all`, `PATCH /api/admin/reports/:id` (close or reopen), `GET /api/disputes?status=open\|closed\|all` |
+| Reports | `POST /api/reports` (`{ againstId }` or `{ phone }`, `reason`, `safety`): a safety report pauses the account straight away only if the two had a job together |
 
 Every request (except the auth routes, search and worker pages) needs the header `Authorization: Bearer <token>`, which login returns.
 

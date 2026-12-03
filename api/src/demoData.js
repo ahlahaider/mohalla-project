@@ -141,6 +141,14 @@ export const CUSTOMERS = [
   { name: 'Rabia Hameed', phone: '03016666666', area: 'gulshan-e-iqbal' },
 ];
 
+// Customers log in with a username + PIN: their first name, in small letters
+// ("sana", "bilal"). Their emails use example.com, a name kept for examples, so
+// no real person ever gets a demo email ("forgot PIN" codes for them go nowhere).
+for (const c of CUSTOMERS) {
+  c.username = c.name.split(' ')[0].toLowerCase();
+  c.email = `${c.username}@example.com`;
+}
+
 export const ADDRESS = {
   dha: 'House 23, Street 7, Phase 5',
   clifton: 'Flat 304, Sea View Apartments, Block 2',

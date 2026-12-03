@@ -28,6 +28,7 @@ test('meta lists categories and areas', async () => {
 for (const [method, path] of [
   ['GET', '/jobs/mine'], ['POST', '/jobs'], ['POST', '/jobs/abc/accept'],
   ['GET', '/disputes'], ['PATCH', '/admin/users/abc'], ['POST', '/vouches/abc'],
+  ['POST', '/reports'], ['GET', '/admin/reports'],
 ]) {
   test(`${method} ${path} needs a login`, async () => {
     const res = await fetch(`${base}${path}`, { method });
@@ -54,4 +55,14 @@ test('phone check and code request reject a bad number before touching the datab
     assert.equal(res.status, 400);
     assert.equal((await res.json()).code, 'bad_phone');
   }
+});
+
+test('customer sign-up and login reject a badly typed email or username before touching the database', async () => {
+  const post = (path, body) => fetch(`${base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let res = await post('/auth/otp/request', { email: 'sana@', channel: 'email', app: 'customer' });
+  assert.equal((await res.json()).code, 'bad_email');
+  res = await post('/auth/check', { username: 'a', app: 'customer' });
+  assert.equal((await res.json()).code, 'bad_username');
+  res = await post('/auth/username/free', { username: 'has space' });
+  assert.equal(res.status, 400);
 });

@@ -1,8 +1,8 @@
 // Screen 3 · Worker profile. No account needed to look.
 // "Ask [name] to come" is the only place (with My jobs) that asks you to log in.
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Star, ShieldCheck, Storefront, Handshake, Sparkle, HandWaving, ChatCircleText } from '@phosphor-icons/react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Star, ShieldCheck, Storefront, Handshake, Sparkle, HandWaving, ChatCircleText, Warning } from '@phosphor-icons/react';
 import { api, errorText, rupees } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useLang } from '../i18n.jsx';
@@ -96,6 +96,13 @@ export default function WorkerProfile() {
             </div>
           ))}
         </section>
+
+        {(!user || user.role === 'customer') && (
+          <Link to={`/report/${id}`} className="btn btn--ghost btn--small">
+            <Ico icon={Warning} tone="chilli" size={20} box={32} />
+            <span>{t('reportUserBtn', { name })}</span>
+          </Link>
+        )}
       </main>
 
       <div className="sticky-bar">

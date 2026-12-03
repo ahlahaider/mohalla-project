@@ -17,6 +17,7 @@ import JobPage from './pages/JobPage.jsx';
 import Finish from './pages/Finish.jsx';
 import Problem from './pages/Problem.jsx';
 import Help from './pages/Help.jsx';
+import ReportUser from './pages/ReportUser.jsx';
 import Me, { MeDetails, MePin, MePhone, MeClose } from './pages/Me.jsx';
 import { AdminPage, AdminLogin } from './admin/AdminShell.jsx';
 
@@ -65,6 +66,8 @@ export default function App() {
             <Route path="/jobs/:id" element={customer(<JobPage />)} />
             <Route path="/jobs/:id/finish" element={customer(<Finish />)} />
             <Route path="/jobs/:id/problem" element={customer(<Problem />)} />
+            <Route path="/report" element={customer(<ReportUser />)} />
+            <Route path="/report/:id" element={customer(<ReportUser />)} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

@@ -1,5 +1,3 @@
-// Standalone "Report someone" screen (/report): report a customer (from recent
-// jobs or by mobile number) using POST /api/reports.
 import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';

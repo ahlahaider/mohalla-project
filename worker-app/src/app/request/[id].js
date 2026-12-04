@@ -1,6 +1,3 @@
-// Screen 4: New request. Everything the worker needs to say yes or no:
-// time left, who the customer is (rating from other workers, paid-in-full record),
-// what's wrong (with any photos), when, and that the full address comes after "yes".
 import { useCallback, useEffect, useState } from 'react';
 import { View, Image, ScrollView } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -78,7 +75,6 @@ export default function NewRequest() {
         <Box tone="chilli"><P weight="bold" color={C.chilliDeep}>{t(job.status === 'expired' || !left ? 'requestExpired' : 'requestClosed')}</P></Box>
       )}
 
-      {/* who is asking */}
       <Card>
         <View style={{ gap: 14 }}>
           <View style={row.center}>
@@ -119,7 +115,6 @@ export default function NewRequest() {
         </View>
       </Card>
 
-      {/* what's wrong */}
       <Card>
         <View style={{ gap: 12 }}>
           <View style={row.center}>
@@ -144,7 +139,6 @@ export default function NewRequest() {
         </View>
       </Card>
 
-      {/* when and where */}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Card style={{ flex: 1 }} pad={12}>
           <View style={row.center}>

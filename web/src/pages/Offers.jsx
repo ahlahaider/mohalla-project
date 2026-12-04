@@ -1,6 +1,3 @@
-// A posted job, before anyone is picked: the prices workers sent, each with the
-// worker's photo, rating and jobs done. "Pick {name}" agrees that price and turns it
-// into a normal job (the job page then shows the timeline, call/WhatsApp, etc.).
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {

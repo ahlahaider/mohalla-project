@@ -1,9 +1,3 @@
-// Screen 7 · Finish, pay, rate: "3 taps and you are done".
-//   1. Did they come on time?          -> POST /jobs/:id/complete
-//   2. How much cash did you give?     -> POST /jobs/:id/payment
-//   3. Stars (+ optional words)        -> POST /jobs/:id/review
-// If some of this was already done (e.g. the page was closed half way),
-// those questions are skipped.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Check, Clock, Timer, Star, EyeSlash, Confetti, HouseLine, ClipboardText, Money } from '@phosphor-icons/react';
@@ -35,7 +29,6 @@ export default function Finish() {
   const ask2 = job.payment?.customerAmount == null;
   const ask3 = !job.reviewedByMe;
 
-  // Nothing left to ask (or the job isn't at this stage): back to the job page.
   if (!done && (!['agreed', 'completed'].includes(job.status) || (!ask1 && !ask2 && !ask3))) {
     return <Navigate to={`/jobs/${id}`} replace />;
   }

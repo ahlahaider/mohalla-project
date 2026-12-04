@@ -1,17 +1,9 @@
-// The people in the demo data, in one place, so `npm run seed` and the printed
-// list of demo accounts (`npm run demo:accounts`) always agree. No database here.
-//
-// Every service has workers in every area (each worker covers 3–4 areas; search also
-// shows the areas next door), at every experience level: from 80 jobs done to brand new.
-// Everyone logs in with PIN 1234.
 import { AREAS, CATEGORIES } from './lib/rules.js';
 
 export const PIN = '1234';
 export const ADMIN = { name: 'Mohalla Admin', phone: '03000000000', password: 'password123' };
 export const AREA_KEYS = Object.keys(AREAS);
 
-// The first part of each job description must match the customer website's problem
-// chips (web/src/i18n.jsx PROBLEMS), so both apps show it in the reader's language.
 export const SERVICE = {
   plumber: {
     label: 'Plumber', price: 800,
@@ -71,7 +63,6 @@ export const SERVICE = {
   },
 };
 
-// The original demo workers (kept so the phone numbers in the README still work).
 const CLASSIC = [
   { name: 'Rashid Electric Works', phone: '03111111111', skills: ['electrician'], areas: ['pechs', 'bahadurabad'], gender: 'male', level: 0, founding: true },
   { name: 'Imran Plumbing Services', phone: '03112222222', skills: ['plumber'], areas: ['gulshan-e-iqbal', 'gulistan-e-jauhar'], gender: 'male', level: 1, founding: true },
@@ -83,7 +74,6 @@ const CLASSIC = [
   { name: 'Naveed Auto Mechanic', phone: '03118888888', skills: ['mechanic'], areas: ['malir', 'korangi'], gender: 'male', level: 5 },
 ];
 
-// Six more workers per service. The first in each list always works in DHA.
 const NAMES = {
   plumber: [['Javed Plumber', 'male'], ['Naeem Sanitary Works', 'male'], ['Farhan Khan', 'male'], ['Waseem Pipe Fitter', 'male'], ['Sajid Mehmood', 'male'], ['Tariq Plumbing', 'male']],
   electrician: [['Bilal Electric', 'male'], ['Usman Wiring Works', 'male'], ['Kamran Ali', 'male'], ['Adnan Electrician', 'male'], ['Saima Electric', 'female'], ['Shahid Hussain', 'male']],
@@ -95,7 +85,6 @@ const NAMES = {
   'ac-technician': [['Faisal AC Repair', 'male'], ['Cool Breeze AC Services', 'unspecified'], ['Junaid Cooling', 'male'], ['Saleem AC Mechanic', 'male'], ['Ali Air Con', 'male'], ['Polar AC Works', 'unspecified']],
 };
 
-// level 0 = 60+ jobs (verified, often a founding shop) … level 5 = brand new (0 jobs)
 export const LEVELS = [
   { completed: 72, label: '70+ jobs' },
   { completed: 38, label: '~40 jobs' },
@@ -114,7 +103,6 @@ export function workers() {
       if (j === 0 && !areas.includes('dha')) areas.unshift('dha');
       list.push({
         name, gender, skills: [cat], areas, level: j,
-        // e.g. painters are 0326…, worker 1 = 03261111111, worker 2 = 03262222222
         phone: `03${20 + c}${String(j + 1).repeat(7)}`,
         founding: j === 1 && /Works|Services|Co\.|Masters|Craft|Garage|Motors/.test(name),
       });
@@ -141,9 +129,6 @@ export const CUSTOMERS = [
   { name: 'Rabia Hameed', phone: '03016666666', area: 'gulshan-e-iqbal' },
 ];
 
-// Customers log in with a username + PIN: their first name, in small letters
-// ("sana", "bilal"). Their emails use example.com, a name kept for examples, so
-// no real person ever gets a demo email ("forgot PIN" codes for them go nowhere).
 for (const c of CUSTOMERS) {
   c.username = c.name.split(' ')[0].toLowerCase();
   c.email = `${c.username}@example.com`;

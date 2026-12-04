@@ -1,5 +1,3 @@
-// Me → Close my account. Says plainly what happens, then asks for the PIN.
-// Old jobs and ratings stay on the record (disputes are judged by it).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

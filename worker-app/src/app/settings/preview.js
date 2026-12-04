@@ -1,5 +1,3 @@
-// Me → How customers see me: the worker's card exactly as customers see it in search
-// (photo, name, rating, jobs done, starting price, free today, areas), from the public API.
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';

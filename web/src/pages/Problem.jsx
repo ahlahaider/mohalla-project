@@ -1,6 +1,3 @@
-// "Something wrong?" — opens a dispute on the job.
-// The admin decides only from the record (agreement, bills, payment answers),
-// so this form just asks what kind of problem it was and what happened.
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { UserMinus, Scales, Money, ShieldWarning, PaperPlaneTilt, Info } from '@phosphor-icons/react';
@@ -50,7 +47,6 @@ export default function Problem() {
       <TopBar title={t('problemTitle')} sub={t('problemSub')} back={`/jobs/${id}`} />
       <main className="page">
         <div className="stack">
-          {/* Before the work is finished, only "did not come" and safety problems can be reported. */}
           {TYPES.filter((x) => job.status === 'completed' || x.before).map((x) => (
             <button key={x.key} type="button" className="area-option" style={{ minHeight: 66 }} aria-pressed={type === x.key} onClick={() => setType(x.key)}>
               <Ico icon={x.icon} tone={x.tone} size={26} box={46} />

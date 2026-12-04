@@ -1,4 +1,3 @@
-// Help: how Mohalla works in 4 pictures, and a call button once the team has a help line.
 import { Lifebuoy, Phone, UserCircleCheck, Handshake, Money, Warning } from '@phosphor-icons/react';
 import { useLang } from '../i18n.jsx';
 import { HELP_PHONE } from '../prefs.js';

@@ -9,8 +9,6 @@ import { visibleRatings } from '../lib/ratings.js';
 
 const router = Router();
 
-// GET /api/workers?category=plumber&area=pechs&maxPrice=3000&available=true&female=true
-// Public, so people can browse before signing up.
 router.get('/', asyncRoute(async (req, res) => {
   const { category, area, maxPrice, available, female } = req.query;
   const filter = { role: 'worker', status: 'active' };
@@ -32,7 +30,6 @@ router.get('/', asyncRoute(async (req, res) => {
     Vouch.find({ to: { $in: ids }, active: true }).populate('from', 'name'),
   ]);
 
-  // Who vouches for each worker, so result cards can say "Rashid trusts him".
   const vouchedBy = new Map();
   for (const v of vouches) {
     const key = v.to.toString();
@@ -45,8 +42,6 @@ router.get('/', asyncRoute(async (req, res) => {
     vouchedBy: vouchedBy.get(w._id.toString()) || [],
   }));
 
-  // Order: featured (paid) first, then founding, then workers in the exact
-  // area searched, then by number of completed jobs.
   const score = (w) =>
     (w.workerProfile?.featured ? 1000 : 0) +
     (w.badges?.founding ? 100 : 0) +
@@ -57,7 +52,6 @@ router.get('/', asyncRoute(async (req, res) => {
   res.json({ workers: results });
 }));
 
-// GET /api/workers/:id — a worker's page: profile, visible reviews, who vouches for them.
 router.get('/:id', asyncRoute(async (req, res) => {
   const worker = await User.findOne({ _id: req.params.id, role: 'worker' });
   if (!worker) throw httpError(404, 'Worker not found');
@@ -76,7 +70,7 @@ router.get('/:id', asyncRoute(async (req, res) => {
   });
 }));
 
-// PATCH /api/workers/me — a worker edits their own profile.
+// PATCH /api/workers/me - a worker edits their own profile.
 router.patch('/me', requireAuth('worker'), asyncRoute(async (req, res) => {
   const allowed = ['skills', 'areasServed', 'priceMin', 'priceMax', 'bio', 'gender'];
   for (const key of allowed) {
@@ -99,8 +93,6 @@ router.patch('/me', requireAuth('worker'), asyncRoute(async (req, res) => {
   res.json({ user: req.user.toPublic() });
 }));
 
-// GET /api/workers/me/summary?period=week|month — the "My earnings" screen.
-// Cash is what the worker said they received; ratings only count once visible.
 router.get('/me/summary', requireAuth('worker'), asyncRoute(async (req, res) => {
   const period = req.query.period === 'month' ? 'month' : 'week';
   const since = startOf(period);
@@ -146,7 +138,7 @@ function startOf(period, now = new Date()) {
   return d;
 }
 
-// PATCH /api/workers/me/availability — the big "available today" toggle.
+// PATCH /api/workers/me/availability - the big "available today" toggle.
 router.patch('/me/availability', requireAuth('worker'), asyncRoute(async (req, res) => {
   req.user.workerProfile.availableToday = Boolean(req.body.availableToday);
   await req.user.save();

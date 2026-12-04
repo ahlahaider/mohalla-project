@@ -1,6 +1,3 @@
-// The root of the worker app (Expo Router: every file in src/app is a screen).
-// Loads the fonts, keeps the language and the logged-in worker, and sends
-// people who aren't logged in to the welcome screen.
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Stack, router, useSegments } from 'expo-router';

@@ -1,5 +1,3 @@
-// Screen 1: Welcome. Three clear doors, so nobody has to guess:
-//   I'm new here / I have an account / Someone is helping me (a shop, a friend or family).
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Screen, Awning, Say, L, Card, P } from '../ui/kit';

@@ -1,9 +1,3 @@
-// Screen 5 · Ask a worker to come: 3 questions, all answered by tapping.
-// With `posted`, the same form posts the job for every worker nearby to send a price
-// (/find/:category/post) instead of asking one worker.
-//   1. What is the problem?  (chips for this service, plus optional words)
-//   2. When?                  (today / tomorrow / day after + morning / afternoon / evening)
-//   3. Where?                 (area + house address, hidden until the worker says yes)
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -111,7 +105,6 @@ export default function RequestForm({ posted = false }) {
         : <TopBar title={t('askToCome', { name })} sub={t('quickQs')} right={<Avatar name={worker.name} photoUrl={worker.photoUrl} size={48} />} />}
 
       <main className="page">
-        {/* 1 · problem */}
         <section className="card qcard">
           <h2 className="q"><Num n={1} done={done1} /><Say k="q1" /></h2>
 
@@ -152,7 +145,6 @@ export default function RequestForm({ posted = false }) {
           </div>
         </section>
 
-        {/* 2 · when */}
         <section className="card qcard">
           <h2 className="q"><Num n={2} done={done2} />{posted ? <Say k="q2any" /> : <Say k="q2" vars={{ name }} />}</h2>
           <div className="choice-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
@@ -189,7 +181,6 @@ export default function RequestForm({ posted = false }) {
           </div>
         </section>
 
-        {/* 3 · where */}
         <section className="card qcard">
           <h2 className="q"><Num n={3} done={done3} /><Say k="q3" /></h2>
           <button type="button" className="chip" aria-pressed={Boolean(area)} onClick={() => setPicking(true)}>

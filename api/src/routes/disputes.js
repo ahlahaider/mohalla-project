@@ -1,8 +1,3 @@
-// Disputes: the admin never decides who is honest. They compare each side's
-// statement with the job's record and pick one of three outcomes:
-//   upheld     - the record clearly supports one side; the other gets a strike
-//   unresolved - word against word; no strike, both statements stay visible
-//   settled    - the two sides sorted it out themselves
 import { Router } from 'express';
 import Job from '../models/Job.js';
 import User from '../models/User.js';
@@ -15,7 +10,6 @@ const router = Router();
 
 const isParty = (d, user) => d.openedBy.equals(user._id) || d.against.equals(user._id);
 
-// POST /api/disputes/:id/statements — the other side responds (or either adds more).
 router.post('/:id/statements', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const dispute = await Dispute.findById(req.params.id);
   if (!dispute) throw httpError(404, 'Dispute not found');
@@ -28,8 +22,6 @@ router.post('/:id/statements', requireAuth('customer', 'worker'), asyncRoute(asy
   res.status(201).json({ statements: dispute.statements.length });
 }));
 
-// GET /api/disputes?status=open|closed|all — admin queue, with the job record attached
-// so the admin can compare claims against it on one screen.
 router.get('/', requireAuth('admin'), asyncRoute(async (req, res) => {
   const status = req.query.status || 'open';
   const filter = status === 'all'
@@ -84,8 +76,6 @@ router.post('/:id/ruling', requireAuth('admin'), asyncRoute(async (req, res) => 
   let struck = null;
 
   if (outcome === 'upheld') {
-    // The strike can land on either party: the record might show the person
-    // who opened the dispute was the one in the wrong.
     if (![dispute.openedBy.toString(), dispute.against.toString()].includes(String(againstId))) {
       throw httpError(400, 'Choose which party the record goes against');
     }
@@ -95,9 +85,6 @@ router.post('/:id/ruling', requireAuth('admin'), asyncRoute(async (req, res) => 
     await penaliseVouchers(struck);
   }
 
-  // A misconduct suspension was "pending review". If the claim wasn't upheld
-  // against that person, lift it now. If it WAS upheld, the account stays
-  // suspended until an admin reinstates or bans it from the Users screen.
   if (dispute.type === 'misconduct') {
     const suspendedId = dispute.against;
     const stillStruck = struck && struck._id.equals(suspendedId);
@@ -110,14 +97,11 @@ router.post('/:id/ruling', requireAuth('admin'), asyncRoute(async (req, res) => 
   dispute.ruling = { against: outcome === 'upheld' ? againstId : undefined, note, admin: req.user._id, at: new Date() };
   await dispute.save();
 
-  // No strike for unresolved cases, but 3 in 30 days flags the account for a closer look.
   if (outcome === 'unresolved') await flagRepeatUnresolved([dispute.openedBy, dispute.against]);
 
   res.json({ status: dispute.status, strike });
 }));
 
-// If a newly vouched worker gets a strike early on, their vouchers are warned;
-// a second warning removes their ability to vouch.
 async function penaliseVouchers(worker) {
   if (worker.role !== 'worker' || worker.stats.jobsCompleted >= VOUCH.probationJobs) return;
   const vouches = await Vouch.find({ to: worker._id, active: true });
@@ -141,7 +125,6 @@ async function flagRepeatUnresolved(userIds) {
   }
 }
 
-// GET /api/disputes/mine — disputes I'm part of (for the apps' job screens).
 router.get('/mine', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const disputes = await Dispute.find({ $or: [{ openedBy: req.user._id }, { against: req.user._id }] })
     .sort({ createdAt: -1 }).populate('statements.by', 'name role');

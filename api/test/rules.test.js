@@ -1,5 +1,3 @@
-// Unit tests for the trust rules. Run with: npm test
-// These need no database, so they run anywhere in a second.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

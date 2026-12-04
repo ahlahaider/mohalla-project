@@ -1,5 +1,3 @@
-// Turning dates into words people read easily: "Today · Morning 9 – 12".
-
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 // The customer picks a time slot; its start hour tells us which one.
@@ -39,7 +37,6 @@ export function timeLeft(until, { t, u }, now = Date.now()) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   const key = !h ? 'mins' : m ? 'hoursMins' : 'hours';
-  // text = main language, textU = Urdu script (so the Urdu line has no English in it)
   return { h, m, fraction: Math.min(1, ms / (4 * 3600e3)), text: t(key, { h, m }), textU: u(key, { h, m }) };
 }
 

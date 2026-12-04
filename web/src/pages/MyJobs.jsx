@@ -1,5 +1,3 @@
-// My jobs: jobs still moving on top, finished ones below.
-// A red "Needs your OK" tag shows where the customer has to answer a price.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardText, MagnifyingGlass } from '@phosphor-icons/react';

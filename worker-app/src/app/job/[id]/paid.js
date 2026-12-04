@@ -1,7 +1,3 @@
-// Screen 8: Got paid and rate the customer. Two last taps:
-//   1 Did you get the cash? (yes = the agreed price, or type a different amount)
-//   2 How was the customer? (stars stay hidden until the customer rates too)
-// Getting less than agreed offers "Report a problem" straight away.
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -75,7 +71,6 @@ export default function GotPaid() {
     >
       <ErrorBox error={error} />
 
-      {/* 1 · cash */}
       {!paidDone ? (
         <View style={{ gap: 14 }}>
           <View style={row.center}>
@@ -116,7 +111,6 @@ export default function GotPaid() {
         </Box>
       )}
 
-      {/* 2 · rate the customer */}
       {paidDone && !job.reviewedByMe && (
         <Card>
           <View style={{ gap: 14 }}>

@@ -1,5 +1,3 @@
-// Vouch for a new worker: experienced workers (10+ finished jobs) put their own
-// name behind a newcomer, found by mobile number. Up to 3 at a time; a vouch can be taken back.
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useFocusEffect } from 'expo-router';

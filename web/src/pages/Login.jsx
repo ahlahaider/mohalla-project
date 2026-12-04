@@ -1,15 +1,3 @@
-// Screen 4 · Log in or sign up, only when needed (asking a worker to come, or My jobs).
-//
-// First the person picks one of two big doors: "Log in" or "Sign up".
-//   Log in:      username -> PIN   (forgot the username? the email works too)
-//   Sign up:     email + mobile number -> 4-number code from the email -> name -> username -> PIN (twice)
-//   Forgot PIN:  code sent to the account's email -> new PIN (twice)
-// If they pick the wrong door (signing up with an email or number that already has an
-// account, or logging in with a username nobody has), the app says so and offers the right one.
-// The number isn't checked with a code at sign-up (workers call it); changing it later in
-// settings sends an SMS or WhatsApp code to the new number (see Me.jsx).
-//
-// When it's done we go back to `returnTo`, the page the person was trying to reach.
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -25,7 +13,6 @@ import { Ico, Say, Keypad, PinBoxes, ErrorBox } from '../ui/kit.jsx';
 const PIN_LENGTH = 4;
 const CODE_LENGTH = 4;
 
-// Same rules as the API: 3 to 20 small letters, numbers, . or _, starting with a letter.
 const USERNAME = /^[a-z][a-z0-9._]{2,19}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const cleanUsername = (s) => s.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9._]/g, '').slice(0, 20);
@@ -42,10 +29,9 @@ export default function Login() {
   const { t, lang } = L;
   const [area] = useArea();
 
-  // start | who (username) | email | pin | code | name | username | newpin | confirmpin
   const [step, setStep] = useState('start');
   const [intent, setIntent] = useState(null); // the door they picked: 'login' | 'signup'
-  const [mismatch, setMismatch] = useState(null); // 'hasAccount' | 'hasNumber' | 'noAccount' (picked the wrong door) | 'wrongApp' (a worker's number)
+  const [mismatch, setMismatch] = useState(null);
   const [mode, setMode] = useState('signup'); // signup | reset (which code we ask for)
   const [who, setWho] = useState('');         // what they typed to log in: username (or email)
   const [email, setEmail] = useState('');
@@ -73,7 +59,6 @@ export default function Login() {
     setTimeout(() => setShake(false), 450);
   };
 
-  // Run an API step: shows a spinner state and catches errors in one place.
   const run = async (fn) => {
     setBusy(true);
     setError(null);
@@ -209,7 +194,6 @@ export default function Login() {
 
   const errorLine = error && (error.code ? errorText(error, L) : error.message);
 
-  // "Step 1 of 4" on the sign-up screens (email + code = 1, name = 2, username = 3, PIN = 4).
   const signupStep = mode === 'signup' && intent === 'signup'
     ? { email: 1, code: 1, name: 2, username: 3, newpin: 4, confirmpin: 4 }[step]
     : null;
@@ -422,8 +406,6 @@ export function Head({ icon, title, sub }) {
   );
 }
 
-// "This email already has an account" / "No account with this username" / "This is a worker number":
-// says what happened and offers the right door.
 function Mismatch({ kind, onLogin, onSignup, onOther }) {
   const { t } = useLang();
   const [title, hint] = {
@@ -448,7 +430,6 @@ function Mismatch({ kind, onLogin, onSignup, onOther }) {
   );
 }
 
-// Pick a username: shows straight away whether it is free (asks the API after a short pause).
 function UsernameStep({ value, onChange, onNext, error }) {
   const L = useLang();
   const { t } = L;
@@ -500,9 +481,6 @@ function UsernameStep({ value, onChange, onNext, error }) {
   );
 }
 
-// "Where should we send your code?" asked in English AND Roman Urdu (and Urdu),
-// whichever language is chosen, because this is where people get stuck.
-// Used when changing the mobile number in settings (the code goes to the new number).
 export function ChannelStep({ mode, busy, chosen, onPick, error }) {
   const { all, t } = useLang();
   const [en, roman, ur] = all('channelQ');
@@ -536,7 +514,6 @@ export function ChannelStep({ mode, busy, chosen, onPick, error }) {
   );
 }
 
-// "Send again" waits 30 seconds (the API refuses sooner), showing the countdown.
 function ResendButton({ resendAt, onResend }) {
   const { t } = useLang();
   const [now, setNow] = useState(Date.now());

@@ -1,8 +1,3 @@
-// Screen 3: Worker home ("Jobs" tab).
-//   - big "I'm working today" switch (customers only find workers who are on)
-//   - new requests, each with a ring showing the time left to answer
-//   - my jobs that are going on, each saying whose turn it is
-// It checks for new requests every 15 seconds while open and buzzes when one arrives.
 import { useCallback, useRef, useState } from 'react';
 import { View, RefreshControl, Platform } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -18,7 +13,7 @@ import { splitProblem, workerStatus, isActive, isNewRequest } from '../lib/jobs'
 import { whenText, timeLeft } from '../lib/when';
 import { C, F, R } from '../ui/theme';
 
-const POLL_MS = 15000;
+const POLL_MS = 15000; // no push notifications yet, so we poll
 
 export default function Home() {
   const l = useLang();
@@ -29,7 +24,7 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [switching, setSwitching] = useState(false);
-  const known = useRef(null); // ids of requests we've already seen, to buzz only for new ones
+  const known = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -98,7 +93,6 @@ export default function Home() {
 
       {jobs && (
         <>
-          {/* new requests */}
           <View style={row.between}>
             <L k="newRequests" size={20} weight="heavy" />
             {requests.length > 0 && (
@@ -115,7 +109,6 @@ export default function Home() {
           )}
           {requests.map((j, i) => <RequestCard key={j.id} job={j} i={i} l={l} />)}
 
-          {/* posted jobs near me, waiting for my price */}
           {nearCount > 0 && (
             <Tap onPress={() => router.replace('/near')} face={C.leafTint} edge={C.leaf} border={C.leaf} radius={R.lg}>
               <View style={[row.center, { padding: 14 }]}>
@@ -126,7 +119,6 @@ export default function Home() {
             </Tap>
           )}
 
-          {/* jobs going on */}
           <L k="myJobs" size={20} weight="heavy" style={{ marginTop: 4 }} />
           {active.length === 0 && (
             <Note icon={ClipboardText} tone="ink" boxTone="plain">

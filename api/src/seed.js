@@ -1,11 +1,3 @@
-// Fills the database with demo data so every screen of both apps has something
-// to show: every service in every area, customers and workers with jobs in every
-// state, ratings, posted jobs with prices, problem reports, vouches.
-// Run with: npm run seed   (WARNING: wipes the existing data first)
-// The list of accounts to log in with: npm run demo:accounts  (or DEMO-DATA.md)
-//
-// Time-limited things (requests expire after 4 hours, posted jobs after 24) are
-// set from the moment you seed, so seed again shortly before testing or presenting.
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { config } from './config.js';
@@ -23,7 +15,6 @@ import {
 const roundTo = (n, step = 100) => Math.round(n / step) * step;
 const neighbours = (area) => [area, ...(AREAS[area] || [])];
 
-// A time slot in the next few days (morning 10, afternoon 14, evening 17), never in the past.
 function slot(i) {
   const options = [[0, 10], [0, 14], [0, 17], [1, 10], [1, 14], [1, 17], [2, 10]];
   const [day, hour] = options[i % options.length];
@@ -38,7 +29,7 @@ const describe = (cat, i) => `${SERVICE[cat].problems[i % 4]}. ${SERVICE[cat].de
 const quoteAmount = (cat, i) => roundTo(SERVICE[cat].price * (1.3 + (i % 5) * 0.35));
 
 await mongoose.connect(config.mongoUri);
-await User.syncIndexes(); // indexes in line with the model (optional customer phone, username, email)
+await User.syncIndexes();
 await Promise.all([User, Job, Review, Dispute, Vouch, Report, Otp, Photo].map((m) => m.deleteMany({})));
 const [pinHash, adminHash] = await Promise.all([bcrypt.hash(PIN, 10), bcrypt.hash(ADMIN.password, 10)]);
 
@@ -76,8 +67,6 @@ const workers = await User.insertMany(roster.map((w, i) => {
 }));
 const byPhone = (p) => [...customers, ...workers].find((u) => u.phone === p);
 
-// The customers who live where a worker works (or next door), taken in turn so
-// jobs spread across everyone instead of piling on one person.
 const turn = new Map();
 function customerFor(worker) {
   const areas = new Set(worker.workerProfile.areasServed.flatMap(neighbours));
@@ -100,7 +89,6 @@ const entry = (kind, amount, status, hoursBack, scope) => ({
   kind, amount, scope, status, proposedAt: hoursFromNow(-hoursBack - 1), decidedAt: status === 'proposed' ? undefined : hoursFromNow(-hoursBack),
 });
 
-// A finished job with both ratings (what builds up workers' ratings and earnings).
 function finishedJob(customer, worker, cat, i, daysBack, stars) {
   const amount = quoteAmount(cat, i);
   const agreement = [
@@ -133,7 +121,6 @@ workers.forEach((w, wi) => {
     finishedJob(customerFor(w), w, cat, wi + k, DAYS_BACK[k] + (wi % 3) * 0.3, stars);
   }
 
-  // every worker has one new request waiting (expires in 1–4 hours, like the real rule)
   const asker = customerFor(w);
   jobs.push(base(asker, w, cat, wi + 1, { status: 'requested', preferredTime: slot(wi), expiresAt: hoursFromNow(1.2 + (wi % 3) * 0.9) }));
 
@@ -143,13 +130,13 @@ workers.forEach((w, wi) => {
   const common = { preferredTime: slot(wi + 3), acceptedAt: hoursFromNow(-6) };
   if (level <= 3) {
     switch (wi % 5) {
-      case 0: // customer has a price to agree (visit agreed, full price waiting)
+      case 0:
         jobs.push(base(c, w, cat, wi + 2, { ...common, status: 'accepted', agreement: [entry('visit', 500, 'accepted', 4), entry('quote', q, 'proposed', 1, SERVICE[cat].quoteScope)] }));
         break;
-      case 1: // price agreed, worker asked for extra work: customer must OK it
+      case 1:
         jobs.push(base(c, w, cat, wi + 2, { ...common, status: 'agreed', agreement: [entry('quote', q, 'accepted', 5, SERVICE[cat].quoteScope), entry('amendment', 600, 'proposed', 1, 'Second point also needs fixing')] }));
         break;
-      case 2: // work done: customer paid and must rate; worker must confirm the cash
+      case 2:
         jobs.push(base(c, w, cat, wi + 2, {
           ...common, status: 'completed', completedAt: hoursFromNow(-3), onTime: true,
           agreement: [entry('quote', q, 'accepted', 26, SERVICE[cat].quoteScope)], payment: { customerAmount: q },
@@ -158,7 +145,7 @@ workers.forEach((w, wi) => {
       case 3: // worker said yes; worker's turn to send a price
         jobs.push(base(c, w, cat, wi + 2, { ...common, status: 'accepted' }));
         break;
-      default: // price agreed, work going on: customer can press "Is the work finished?"
+      default:
         jobs.push(base(c, w, cat, wi + 2, { ...common, status: 'agreed', agreement: [entry('visit', 400, 'accepted', 8), entry('quote', q, 'accepted', 6, SERVICE[cat].quoteScope)] }));
     }
   } else if (level === 4) {
@@ -172,7 +159,6 @@ workers.forEach((w, wi) => {
 // ---------- posted jobs ("let workers send prices") ----------
 const workersFor = (cat, area) => workers.filter((w) => w.workerProfile.skills.includes(cat) && w.workerProfile.areasServed.includes(area));
 Object.keys(SERVICE).forEach((cat, ci) => {
-  // one with no prices yet (workers there see it under "Near you"), one with prices to pick from
   const fresh = cat === 'electrician' ? byPhone('03003333333') : customers[(ci * 2) % customers.length];
   jobs.push(base(fresh, null, cat, ci, { mode: 'quotes', status: 'open', preferredTime: slot(ci), expiresAt: hoursFromNow(20 - ci) }));
 
@@ -183,7 +169,6 @@ Object.keys(SERVICE).forEach((cat, ci) => {
     quotes: bidders.map((w, k) => ({ worker: w._id, amount: quoteAmount(cat, ci + k * 2), note: k === 0 ? 'Price includes parts' : k === 1 ? 'Can come today' : undefined, createdAt: hoursFromNow(-2 - k) })),
   }));
 });
-// a posted job where the customer already picked someone (shows "You picked Ahmed")
 {
   const saad = byPhone('03013333333');
   const ahmed = byPhone('03261111111');
@@ -198,7 +183,6 @@ Object.keys(SERVICE).forEach((cat, ci) => {
 // ---------- problem reports (disputes) ----------
 const disputes = [];
 {
-  // 1 · customer Bilal says the AC still isn't cooling: Faisal (worker) should answer
   const bilal = byPhone('03002222222');
   const faisal = byPhone('03271111111');
   const job = finishedJob(bilal, faisal, 'ac-technician', 7, 1, 2);
@@ -206,7 +190,6 @@ const disputes = [];
     job: job._id, openedBy: bilal._id, against: faisal._id, type: 'scope', respondBy: hoursFromNow(36), createdAt: hoursFromNow(-12),
     statements: [{ by: bilal._id, text: 'Paid for a full service but the AC is still not cooling the next day.', at: hoursFromNow(-12) }],
   });
-  // 2 · worker Javed says customer Saad paid less: Saad (customer) should answer
   const saad = byPhone('03013333333');
   const javed = byPhone('03201111111');
   const total = 2400;
@@ -220,7 +203,6 @@ const disputes = [];
     job: job2._id, openedBy: javed._id, against: saad._id, type: 'non-payment', respondBy: hoursFromNow(40), createdAt: hoursFromNow(-8),
     statements: [{ by: javed._id, text: 'The extra Rs 500 for the new trap was agreed in the app but I only got Rs 1,900.', at: hoursFromNow(-8) }],
   });
-  // 3 · already decided: Naveed (new mechanic) didn't come; upheld, so he has a warning
   const hina = byPhone('03012222222');
   const naveed = byPhone('03118888888');
   const job3 = base(hina, naveed, 'mechanic', 0, { status: 'cancelled', preferredTime: pastSlot(10), acceptedAt: daysAgo(10.5), cancelledBy: hina._id });
@@ -238,7 +220,6 @@ await Job.insertMany(jobs);
 await Review.insertMany(reviews);
 await Dispute.insertMany(disputes);
 
-// customers' counts follow from their finished jobs ("18/18 paid in full" on worker screens)
 for (const c of customers) {
   const done = jobs.filter((j) => j.customer.equals(c._id) && j.status === 'completed');
   await User.updateOne({ _id: c._id }, { 'stats.jobsCompleted': done.length, 'stats.paidOnRecord': done.filter((j) => j.payment?.matched).length });
@@ -249,7 +230,6 @@ const vouches = [
   ['03111111111', '03116666666'], ['03112222222', '03113333333'], ['03111111111', '03115555555'],
   ...Object.keys(SERVICE).map((cat, ci) => [`03${20 + ci}1111111`, `03${20 + ci}5555555`]), // each service's most experienced vouches for a newcomer
 ];
-// (phone prefixes follow CATEGORIES order in rules.js; skip any pair that doesn't resolve)
 await Vouch.insertMany(vouches.map(([a, b]) => [byPhone(a), byPhone(b)]).filter(([a, b]) => a && b && !a._id.equals(b._id)).map(([a, b]) => ({ from: a._id, to: b._id })));
 await Report.insertMany([
   { from: byPhone('03005555555')._id, against: byPhone('03241111111')._id, reason: 'Asked for extra cash outside the app.', status: 'open' },

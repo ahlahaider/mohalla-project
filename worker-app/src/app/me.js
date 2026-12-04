@@ -1,7 +1,3 @@
-// "Me" tab: the worker's settings.
-//   - a checklist of what gets them more requests (each item opens the right setting)
-//   - My profile, My work, How customers see me
-//   - Account: change PIN, change number, language, help, log out, close account
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen, BottomNav, Say, L, P, Card, Chip, Avatar, RiseIn, row } from '../ui/kit';
@@ -15,7 +11,6 @@ import { useAuth } from '../lib/auth';
 import { useLang } from '../lib/i18n';
 import { C, R } from '../ui/theme';
 
-// What makes a worker easier to find and trust. Each item says where to fix it.
 export function checklist(user) {
   const p = user?.workerProfile || {};
   return [
@@ -61,7 +56,6 @@ export default function Me() {
         </View>
       )}
     >
-      {/* who */}
       <Tap onPress={() => router.push('/settings/profile')} face={C.card} edge={C.line} border={C.line} radius={R.lg}>
         <View style={[row.center, { padding: 14 }]}>
           <Avatar name={user.name} photoUrl={user.photoUrl} size={64} tone="#f7d9a8" />
@@ -73,14 +67,12 @@ export default function Me() {
         </View>
       </Tap>
 
-      {/* get more requests */}
       <Card style={done === items.length ? { backgroundColor: C.leafTint, borderColor: C.leafTint } : { backgroundColor: C.saffronTint, borderColor: C.saffron }}>
         <View style={{ gap: 10 }}>
           <View style={row.between}>
             <L k="profileChecklist" size={18} weight="heavy" />
             <P weight="heavy" color={C.ink}>{t('checklistDone', { n: done, total: items.length })}</P>
           </View>
-          {/* progress bar */}
           <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(0,0,0,0.08)', overflow: 'hidden' }}>
             <View style={{ width: `${(100 * done) / items.length}%`, height: '100%', backgroundColor: done === items.length ? C.leaf : C.saffronDeep, borderRadius: 5 }} />
           </View>

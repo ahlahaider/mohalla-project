@@ -1,5 +1,3 @@
-// Me → My work: services, areas and starting price. These decide which requests
-// and which "Jobs near you" a worker gets, so adding areas = more work.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

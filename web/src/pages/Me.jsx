@@ -1,8 +1,3 @@
-// "Me": the customer's settings (bottom bar). Each setting is its own small screen:
-//   /me/details  name, home area, saved address
-//   /me/pin      change PIN (current PIN, then the new one twice)
-//   /me/phone    change mobile number (SMS or WhatsApp code sent to the new number)
-//   /me/close    close my account
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {

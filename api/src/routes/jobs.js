@@ -1,8 +1,3 @@
-// The heart of the app: a job's life from request to rating.
-// Each route checks three things before changing anything:
-//   1. who you are (customer or worker on THIS job),
-//   2. what state the job is in (you can't complete a job nobody accepted),
-//   3. that the input makes sense.
 import { Router } from 'express';
 import Job from '../models/Job.js';
 import User from '../models/User.js';
@@ -39,13 +34,10 @@ function requireStatus(job, ...statuses) {
   if (!statuses.includes(job.status)) throw httpError(409, `Not possible while the job is ${job.status}`);
 }
 
-// Requests nobody answered in time (and posted jobs nobody was picked for) are
-// marked expired whenever jobs are listed. Simpler than a background timer.
 const expireStale = () =>
   Job.updateMany({ status: { $in: ['requested', 'open'] }, expiresAt: { $lt: new Date() } }, { status: 'expired' });
 
-// Contact details only appear once the worker has accepted: this protects the
-// customer's address and stops people collecting numbers without a real job.
+// the address and phone numbers stay hidden until the worker says yes
 const CONTACT_VISIBLE = ['accepted', 'agreed', 'completed'];
 
 async function jobView(job, user) {
@@ -82,10 +74,8 @@ async function jobView(job, user) {
     customer: { ...person(job.customer), rating: ratings.get(idOf(job.customer).toString()) || null,
       paidOnRecord: job.customer.stats?.paidOnRecord, jobsCompleted: job.customer.stats?.jobsCompleted },
     worker: job.worker ? { ...person(job.worker), rating: ratings.get(idOf(job.worker).toString()) || null } : null,
-    // Posted jobs: the customer sees every worker's price; a worker only sees their own.
     quotes: iAmCustomer ? job.quotes.map((q) => ({
       id: q._id, amount: q.amount, note: q.note, at: q.createdAt,
-      // No phone number here: contact details only open once the customer picks someone.
       worker: q.worker && {
         ...person(q.worker),
         phone: undefined,
@@ -102,7 +92,6 @@ async function jobView(job, user) {
     onTime: job.onTime,
     completedAt: job.completedAt,
     reviewedByMe: Boolean(myReview),
-    // A reported problem: both sides can read every statement and add theirs.
     dispute: dispute && {
       id: dispute._id, type: dispute.type, status: dispute.status, respondBy: dispute.respondBy,
       openedByMe: dispute.openedBy.toString() === me,
@@ -116,7 +105,6 @@ async function jobView(job, user) {
 
 // ---------- creating and listing ----------
 
-// POST /api/jobs — customer sends a direct request, or posts a job for quotes.
 router.post('/', requireAuth('customer'), asyncRoute(async (req, res) => {
   const { mode = 'direct', workerId, category, description, area, address, preferredTime } = req.body;
   const photos = photoList(req.body.photos, 3);
@@ -145,7 +133,7 @@ router.post('/', requireAuth('customer'), asyncRoute(async (req, res) => {
   res.status(201).json({ job: { id: job._id, status: job.status } });
 }));
 
-// GET /api/jobs/mine — the "My jobs" list for either role.
+// GET /api/jobs/mine - the "My jobs" list for either role.
 router.get('/mine', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   await expireStale();
   const filter = req.user.role === 'worker' ? { worker: req.user._id } : { customer: req.user._id };
@@ -163,7 +151,6 @@ router.get('/mine', requireAuth('customer', 'worker'), asyncRoute(async (req, re
       waitingForCustomer: j.agreement.some((e) => e.status === 'proposed'),
       // The worker has said how much cash they got (the last step for them).
       cashConfirmed: j.payment?.workerAmount != null,
-      // Something is waiting on me: a new request or cash to confirm (worker), or a proposal to decide (customer).
       needsMe: iAmWorker
         ? j.status === 'requested' || (j.status === 'completed' && j.payment?.workerAmount == null)
         : j.agreement.some((e) => e.status === 'proposed') || (j.status === 'open' && j.quotes.length > 0),
@@ -171,8 +158,6 @@ router.get('/mine', requireAuth('customer', 'worker'), asyncRoute(async (req, re
   });
 }));
 
-// GET /api/jobs/open — "Jobs near you": posted jobs for the worker's services in the
-// areas they work in, still collecting prices. No address or phone until they're picked.
 router.get('/open', requireAuth('worker'), asyncRoute(async (req, res) => {
   await expireStale();
   const p = req.user.workerProfile;
@@ -198,7 +183,6 @@ router.get('/open', requireAuth('worker'), asyncRoute(async (req, res) => {
   });
 }));
 
-// GET /api/jobs/bids — the prices this worker sent, and what happened to each.
 router.get('/bids', requireAuth('worker'), asyncRoute(async (req, res) => {
   await expireStale();
   const jobs = await Job.find({ mode: 'quotes', 'quotes.worker': req.user._id }).sort({ updatedAt: -1 }).limit(30);
@@ -216,7 +200,7 @@ router.get('/bids', requireAuth('worker'), asyncRoute(async (req, res) => {
   });
 }));
 
-// GET /api/jobs/:id — full job, with contact details only when allowed.
+// GET /api/jobs/:id - full job, with contact details only when allowed.
 router.get('/:id', requireAuth(), asyncRoute(async (req, res) => {
   const job = await Job.findById(req.params.id)
     .populate('customer', 'name phone area badges stats photoUrl')
@@ -293,9 +277,6 @@ router.post('/:id/quotes/:quoteId/pick', requireAuth('customer'), asyncRoute(asy
   const quote = job.quotes.id(req.params.quoteId);
   if (!quote) throw httpError(404, 'Quote not found');
 
-  // Picking a price is agreeing to it: it goes on the record as the full work price,
-  // so the job is "agreed" straight away. Anything extra later (parts, extra work)
-  // still needs the customer's OK, exactly like a direct request.
   if (isExpired(job)) { job.status = 'expired'; await job.save(); throw httpError(410, 'This job stopped taking prices', { code: 'post_closed' }); }
   const now = new Date();
   job.worker = quote.worker;
@@ -310,8 +291,6 @@ router.post('/:id/quotes/:quoteId/pick', requireAuth('customer'), asyncRoute(asy
 
 // ---------- the job agreement ----------
 
-// POST /api/jobs/:id/agreement — worker proposes a visit charge, full quote,
-// amendment (price/scope change) or part (with bill photo).
 router.post('/:id/agreement', requireAuth('worker'), asyncRoute(async (req, res) => {
   const job = await loadJob(req.params.id);
   if (!isWorker(job, req.user)) throw httpError(403, 'Not your job');
@@ -333,7 +312,6 @@ router.post('/:id/agreement', requireAuth('worker'), asyncRoute(async (req, res)
   res.status(201).json({ agreement: job.agreement, total: agreementTotal(job.agreement) });
 }));
 
-// POST /api/jobs/:id/agreement/:entryId/accept  (or /reject) — customer decides.
 router.post('/:id/agreement/:entryId/:decision', requireAuth('customer'), asyncRoute(async (req, res) => {
   const { decision } = req.params;
   if (!['accept', 'reject'].includes(decision)) throw httpError(404, 'Unknown action');
@@ -365,7 +343,6 @@ router.post('/:id/agreement/:entryId/:decision', requireAuth('customer'), asyncR
 
 // ---------- finishing ----------
 
-// POST /api/jobs/:id/complete — customer marks done and answers "on time?".
 router.post('/:id/complete', requireAuth('customer'), asyncRoute(async (req, res) => {
   const job = await loadJob(req.params.id);
   if (!isCustomer(job, req.user)) throw httpError(403, 'Not your job');
@@ -385,9 +362,6 @@ router.post('/:id/complete', requireAuth('customer'), asyncRoute(async (req, res
   res.json({ status: job.status });
 }));
 
-// POST /api/jobs/:id/payment — each side confirms the cash amount.
-// Matching amounts count toward the customer's "paid on record";
-// a mismatch is a reason to open a non-payment dispute.
 router.post('/:id/payment', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const job = await loadJob(req.params.id);
   requireParty(job, req.user);
@@ -408,7 +382,7 @@ router.post('/:id/payment', requireAuth('customer', 'worker'), asyncRoute(async 
   res.json({ payment: job.payment, mismatch: bothSet && !nowMatched });
 }));
 
-// POST /api/jobs/:id/review — rate the other side, completed jobs only.
+// POST /api/jobs/:id/review - rate the other side, completed jobs only.
 router.post('/:id/review', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const job = await loadJob(req.params.id);
   requireParty(job, req.user);
@@ -419,7 +393,7 @@ router.post('/:id/review', requireAuth('customer', 'worker'), asyncRoute(async (
 
   const to = otherParty(job, req.user);
   const theirs = await Review.findOne({ job: job._id, from: to });
-  // Both have now rated: reveal both. Otherwise stay hidden for up to 7 days.
+  // ratings stay hidden until both sides have rated (or a week passes)
   const visibleAt = theirs ? new Date() : daysFromNow(RATING_REVEAL_DAYS);
   if (theirs) { theirs.visibleAt = visibleAt; await theirs.save(); }
 
@@ -427,7 +401,7 @@ router.post('/:id/review', requireAuth('customer', 'worker'), asyncRoute(async (
   res.status(201).json({ visibleNow: Boolean(theirs) });
 }));
 
-// POST /api/jobs/:id/disputes — open a dispute within 48 hours.
+// POST /api/jobs/:id/disputes - open a dispute within 48 hours.
 router.post('/:id/disputes', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const job = await loadJob(req.params.id);
   requireParty(job, req.user);
@@ -445,8 +419,6 @@ router.post('/:id/disputes', requireAuth('customer', 'worker'), asyncRoute(async
     respondBy: hoursFromNow(RESPONSE_WINDOW_HOURS),
   });
 
-  // Misconduct (safety) claims suspend the other account straight away, until
-  // an admin reviews it. No end date = waiting for review.
   if (type === 'misconduct') {
     await User.updateOne({ _id: against, status: 'active' }, { status: 'suspended', $unset: { suspendedUntil: 1 } });
   }

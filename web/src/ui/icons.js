@@ -1,6 +1,3 @@
-// Which icon (and which little movement) goes with each service.
-// Icons come from Phosphor (phosphoricons.com), drawn in "duotone" and recoloured
-// in app.css so each service has its own colour. `motion` names an animation in app.css.
 import {
   Wrench, Lightning, Broom, Hammer, Snowflake, PaintRoller, Car, Bug,
 } from '@phosphor-icons/react';

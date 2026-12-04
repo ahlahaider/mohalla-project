@@ -1,8 +1,3 @@
-// Every word in the app, in three forms: [English, Roman Urdu, Urdu script].
-// - The toggle switches the MAIN text between English and Roman Urdu.
-// - Key labels also show the Urdu script line underneath (see <Say> in ui/kit.jsx).
-// {name}, {n}, {amount} ... are filled in when the text is used.
-// The Urdu and Roman Urdu are a first draft: have native speakers check them.
 import { createContext, useContext, useState } from 'react';
 
 const S = {
@@ -80,8 +75,6 @@ const S = {
   workerNotFound: ['This worker could not be found.', 'Yeh worker nahi mila.', 'یہ کاریگر نہیں ملا۔'],
   customersOnly: ['Hiring is for customer accounts. You are logged in as {role}.', 'Bulane ke liye customer account chahiye. Aap {role} ke tor par log in hain.', 'بلانے کے لیے کسٹمر اکاؤنٹ چاہیے۔ آپ {role} کے طور پر لاگ ان ہیں۔'],
 
-  // ---- log in / sign up ----
-  // ---- customer login: email to sign up, then username + PIN ----
   startNote: ['Log in with your username and 4-number PIN.', 'Apne username aur 4 hindson wale PIN se log in karein.', 'اپنے یوزر نیم اور چار ہندسوں والے پن سے لاگ ان کریں۔'],
   loginNote: ['The username you chose when you made your account.', 'Woh username jo aap ne account banate waqt chuna tha.', 'وہ یوزر نیم جو آپ نے اکاؤنٹ بناتے وقت چنا تھا۔'],
   numberWhy: ['Workers call or WhatsApp you on this number, only after they say yes.', 'Worker haan karne ke baad hi is number par call ya WhatsApp karein ge.', 'کاریگر ہاں کرنے کے بعد ہی اس نمبر پر کال یا واٹس ایپ کریں گے۔'],
@@ -490,7 +483,7 @@ export function LangProvider({ children }) {
     lang,
     toggle: () => {
       const next = lang === 'en' ? 'roman-ur' : 'en';
-      try { localStorage.setItem('lang', next); } catch { /* private mode: just don't remember */ }
+      try { localStorage.setItem('lang', next); } catch {}
       setLang(next);
     },
     t: (key, vars) => (S[key] ? main(S[key], vars) : key), // main line (English or Roman Urdu)

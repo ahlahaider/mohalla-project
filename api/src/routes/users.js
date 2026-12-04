@@ -1,5 +1,3 @@
-// Public view of any user's visible reviews. Workers use this to check a
-// customer before accepting; customers see it on worker pages.
 import { Router } from 'express';
 import { Review } from '../models/others.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -8,8 +6,6 @@ import { AREAS } from '../lib/rules.js';
 
 const router = Router();
 
-// PATCH /api/users/me — a customer's settings: name, home area, saved address, language, photo.
-// (Workers change their profile with PATCH /api/workers/me.)
 router.patch('/me', requireAuth('customer'), asyncRoute(async (req, res) => {
   const { name, area, address, language, photoUrl } = req.body;
   if (name !== undefined) {

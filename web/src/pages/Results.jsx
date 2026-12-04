@@ -1,6 +1,3 @@
-// Screen 2 · Results: workers for one service, near the chosen area. No account needed.
-// Filters are big on/off chips. "Free today" and "Women workers" ask the API;
-// "Low price" and "Top rated" just re-order the list on the phone.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
@@ -105,7 +102,6 @@ export default function Results() {
 
         {shown?.map((w, i) => <WorkerCard key={w.id} worker={w} category={category} i={i} />)}
 
-        {/* Or let workers come to you: post the job, nearby workers send prices. */}
         {shown && (
           <Link to={`/find/${category}/post`} className="door moves" style={{ boxShadow: '0 0 0 2px var(--leaf), 0 5px 0 2px var(--leaf)', background: 'var(--leaf-tint)' }}>
             <Ico icon={Megaphone} tone="leaf" size={30} box={56} motion="wiggle" />

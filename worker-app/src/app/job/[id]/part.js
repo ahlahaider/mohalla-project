@@ -1,6 +1,3 @@
-// Screen 7: Add a part with a photo of the shop bill.
-//   1 photo of the bill (camera, or gallery)   2 what part?   3 how much?
-// The customer sees the bill photo before saying OK: it protects both sides.
 import { useCallback, useState } from 'react';
 import { View, Image, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -37,7 +34,6 @@ export default function AddPart() {
 
   const parts = PARTS[job?.category] || [];
   const name = job?.customer.name.split(' ')[0] || '';
-  // Saved in English (like the customer's problem chips) so the record reads the same for everyone.
   const partName = part === 'other' ? other.trim() : parts[part]?.[0];
   const ready = photoUrl && partName && Number(amount) > 0;
 
@@ -68,7 +64,6 @@ export default function AddPart() {
       {!job && !error && <Loading />}
       {job && (
         <>
-          {/* 1 · bill photo */}
           <View style={row.center}><Num n={1} /><Say main={t('billPhoto')} ur={u('billPhoto')} size={18} weight="heavy" /></View>
           <Tap onPress={() => choose('camera')} face={photo ? C.card : C.paperDeep} edge={C.line} border={C.line} radius={R.lg}>
             {photo ? (
@@ -93,7 +88,6 @@ export default function AddPart() {
             <Btn kind="ghost" k="choosePhoto" icon={Images} small onPress={() => choose('gallery')} style={{ flex: 1 }} />
           </View>
 
-          {/* 2 · what part */}
           <View style={row.center}><Num n={2} /><Say main={t('whatPart')} ur={u('whatPart')} size={18} weight="heavy" /></View>
           <View style={row.wrap}>
             {parts.map((r, i) => <Chip key={r[0]} main={pick(r)} ur={pickU(r)} selected={part === i} onPress={() => setPart(i)} />)}
@@ -101,7 +95,6 @@ export default function AddPart() {
           </View>
           {part === 'other' && <Input value={other} onChangeText={setOther} placeholder={t('partName')} maxLength={80} autoFocus />}
 
-          {/* 3 · how much */}
           <View style={row.center}><Num n={3} /><Say main={t('howMuch')} ur={u('howMuch')} size={18} weight="heavy" /></View>
           <AmountPad value={amount} onChange={setAmount} />
 

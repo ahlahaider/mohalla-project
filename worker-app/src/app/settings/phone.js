@@ -1,5 +1,3 @@
-// Me → Change mobile number: new number → code sent to the NEW number → done.
-// The PIN stays the same; old jobs stay on the account.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

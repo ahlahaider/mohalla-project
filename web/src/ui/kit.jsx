@@ -1,5 +1,3 @@
-// Small building blocks every screen reuses. Keeping them here means a
-// button or a label looks and behaves the same everywhere.
 import { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
@@ -22,7 +20,6 @@ export function Say({ k, vars, className = '' }) {
   );
 }
 
-// Same, for text that isn't in the strings file (services, areas, problems).
 export function Pair({ main, ur, className = '' }) {
   return (
     <span className={`say ${className}`}>
@@ -32,14 +29,10 @@ export function Pair({ main, ur, className = '' }) {
   );
 }
 
-// A two-tone icon on a soft coloured square. `tone` picks the colours (see app.css),
-// `motion` picks the little movement it makes when pressed.
 export function Ico({ icon: Icon, tone = 'ink', size = 26, box, motion, weight = 'duotone', className = '' }) {
   const s = box ?? Math.round(size * 1.65);
   return (
     <span className={`ico tone-${tone} ${motion ? `mo-${motion}` : ''} ${className}`} style={{ '--s': `${s}px` }} aria-hidden="true">
-      {/* .ico-in plays the dance when the page opens; the svg inside plays it on hover/press.
-          Two layers so one never blocks the other from replaying. */}
       <span className="ico-in"><Icon weight={weight} size={size} /></span>
     </span>
   );
@@ -107,7 +100,6 @@ export function ErrorBox({ children }) {
   );
 }
 
-// A pop-up that slides up from the bottom (used for "are you sure?" and pickers).
 export function Sheet({ open, onClose, children, label }) {
   useEffect(() => {
     if (!open) return undefined;
@@ -125,7 +117,6 @@ export function Sheet({ open, onClose, children, label }) {
   );
 }
 
-// The four boxes a PIN or code is typed into. `masked` shows dots instead of numbers.
 export function PinBoxes({ value, length = 4, masked = false, shake = false }) {
   return (
     <div className={`pin-boxes ${shake ? 'shake' : ''}`} aria-hidden="true">
@@ -138,14 +129,11 @@ export function PinBoxes({ value, length = 4, masked = false, shake = false }) {
   );
 }
 
-// A big number pad, like an ATM or a mobile wallet. Easier than the phone's
-// keyboard (which can cover the screen) and it only allows numbers.
 export function Keypad({ value, onChange, length = 4, disabled = false }) {
   const { t } = useLang();
   const press = (d) => !disabled && value.length < length && onChange(value + d);
   const del = () => !disabled && onChange(value.slice(0, -1));
 
-  // Typing on a real keyboard works too (desktop, or phones with keyboards).
   useEffect(() => {
     const onKey = (e) => {
       if (/^\d$/.test(e.key)) press(e.key);
@@ -172,7 +160,6 @@ export function Keypad({ value, onChange, length = 4, disabled = false }) {
 const AV_COLOURS = ['#fdebc8', '#f8e0d5', '#ddf0e2', '#dcedf6', '#efe0f2', '#f1e1cc'];
 export const initials = (name = '') => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
-// A person's photo if they added one, otherwise their initials on a soft colour.
 export function Avatar({ name, size, photoUrl }) {
   const colour = AV_COLOURS[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % AV_COLOURS.length];
   const style = { '--av-bg': colour, ...(size && { '--av': `${size}px` }) };
@@ -180,9 +167,6 @@ export function Avatar({ name, size, photoUrl }) {
   return <span className="avatar" style={style} aria-hidden="true">{initials(name)}</span>;
 }
 
-// Add up to `max` photos: opens the camera or gallery on phones, shows small
-// previews with a remove button, and uploads each photo straight away.
-//   photos: ["/api/photos/…"], onChange(newList)
 export function PhotoPicker({ photos, onChange, max = 3, label = 'addPhoto' }) {
   const L = useLang();
   const [busy, setBusy] = useState(false);

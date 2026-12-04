@@ -1,7 +1,3 @@
-// Standalone "Report a user" screen (/report and /report/:id).
-// Uses POST /api/reports to report a worker (from their profile, a past job,
-// or by entering their mobile number). Safety reports pause the account
-// immediately while Mohalla checks.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {

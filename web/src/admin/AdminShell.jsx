@@ -1,5 +1,3 @@
-// The admin side keeps its original desktop layout and password login.
-// (Customers use the phone-first app with number + PIN instead.)
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';

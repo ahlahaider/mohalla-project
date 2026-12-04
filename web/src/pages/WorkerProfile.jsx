@@ -1,5 +1,3 @@
-// Screen 3 · Worker profile. No account needed to look.
-// "Ask [name] to come" is the only place (with My jobs) that asks you to log in.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Star, ShieldCheck, Storefront, Handshake, Sparkle, HandWaving, ChatCircleText, Warning } from '@phosphor-icons/react';
@@ -30,7 +28,6 @@ export default function WorkerProfile() {
   const female = p.gender === 'female';
   const his = t(female ? 'hers' : 'his');
   const rel = worker.reliability || {};
-  // The service they came from (results page), else the worker's first skill.
   const category = p.skills?.includes(params.get('cat')) ? params.get('cat') : p.skills?.[0];
 
   const ask = () => {

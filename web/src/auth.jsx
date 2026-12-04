@@ -1,5 +1,3 @@
-// Keeps track of who is logged in and shares it with every page through
-// React context, so any component can call useAuth() to get the user.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, getToken, setToken } from './api.js';
 
@@ -34,7 +32,6 @@ export function AuthProvider({ children }) {
     loginWithPin: (username, pin) => post('/auth/login', { username, pin, app: 'customer' }).then(startSession),
     // admin (and workers on the web): number + password
     loginWithPassword: (phone, password) => post('/auth/login', { phone, password }).then(startSession),
-    // after the email code was checked: name + username + PIN creates the account
     register: ({ ticket, name, username, pin, area, language }) =>
       post('/auth/register', { role: 'customer', ticket, name, username, pin, area: area || undefined, language }).then(startSession),
     // after a "forgot PIN" code (sent to their email) was checked

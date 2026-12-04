@@ -1,4 +1,3 @@
-// Admin tools plus the public "report" endpoint.
 import { Router } from 'express';
 import User from '../models/User.js';
 import Job from '../models/Job.js';
@@ -26,7 +25,6 @@ adminRouter.get('/users', requireAuth('admin'), asyncRoute(async (req, res) => {
   });
 }));
 
-// PATCH /api/admin/users/:id  { verified?, founding?, featured?, action?: 'suspend'|'ban'|'reinstate', days? }
 adminRouter.patch('/users/:id', requireAuth('admin'), asyncRoute(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) throw httpError(404, 'User not found');
@@ -70,11 +68,6 @@ adminRouter.patch('/reports/:id', requireAuth('admin'), asyncRoute(async (req, r
   res.json({ report });
 }));
 
-// POST /api/reports  { againstId? | phone?, reason, safety }
-// Anyone logged in can report anyone (by user id or mobile number). A safety
-// report pauses the account straight away until an admin looks at it, but only
-// when the two have had a job together, so nobody can pause a stranger's account
-// just by typing their number. Other safety reports go to the admin queue marked "safety".
 reportsRouter.post('/', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const { againstId, phone: rawPhone, reason, safety = false } = req.body;
   if (!reason?.trim()) throw httpError(400, 'Say what happened');

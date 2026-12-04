@@ -1,5 +1,3 @@
-// The steps log in and sign up share: phone number, "where should we send the code?",
-// entering the code, and the PIN keypad. Same wording and order as the customer website.
 import { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import { C, F, R } from './theme';
@@ -40,8 +38,6 @@ export function ChannelStep({ noteK = 'channelNote', onPick, busy, chosen, error
   );
 }
 
-// Enter the 4-number code. Shows the demo code when the API is in demo mode,
-// a countdown before "send again", and a way back to choose the other channel.
 export function CodeStep({ phone, sent, onCode, onResend, onOtherWay, error, busy }) {
   const { t } = useLang();
   const [code, setCode] = useState('');
@@ -113,7 +109,6 @@ export function PinStep({ titleK, noteK, onComplete, error, busy, resetKey, chil
   );
 }
 
-// "No account with this number" / "This number already has an account" / "This is a customer number".
 export function MismatchPanel({ kind, phone, onPrimary, onOther }) {
   const { t, u } = useLang();
   const conf = {

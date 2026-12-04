@@ -1,4 +1,3 @@
-// Me → My profile: photo, name, about me, man/woman.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

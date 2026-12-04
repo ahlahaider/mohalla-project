@@ -1,5 +1,3 @@
-// Who is logged in. The token lives in the phone's secure storage, so the
-// worker stays logged in (the API's tokens last 180 days) until they log out.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, store } from './api';
 import { useLang } from './i18n';

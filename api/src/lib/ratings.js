@@ -1,8 +1,5 @@
 import { Review } from '../models/others.js';
 
-// Average of the ratings that are already visible, for a list of user ids.
-// Returns a Map: userId -> { avg, count }. Used for workers AND customers,
-// since workers can see a customer's rating before accepting a job.
 export async function visibleRatings(ids) {
   const rows = await Review.aggregate([
     { $match: { to: { $in: ids }, visibleAt: { $lte: new Date() } } },

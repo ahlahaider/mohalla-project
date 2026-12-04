@@ -1,8 +1,5 @@
-// Small helpers for reading a job from the worker's side.
 import { PROBLEMS } from './i18n';
 
-// The customer's request is saved as "Fan not working. The ceiling fan in the bedroom…".
-// We show the chip they tapped in the worker's own language, and the rest as their words.
 export function splitProblem(job, { pick, pickU, cat, catU }) {
   const text = job?.description || '';
   const cut = text.indexOf('. ');
@@ -10,11 +7,9 @@ export function splitProblem(job, { pick, pickU, cat, catU }) {
   const rest = cut === -1 ? '' : text.slice(cut + 2).trim();
   const row = (PROBLEMS[job?.category] || []).find((r) => r[0] === head);
   if (row) return { title: pick(row), titleU: pickU(row), details: rest };
-  // No chip: show the service as the title and everything they wrote as their words.
   return { title: cat(job?.category), titleU: catU(job?.category), details: text };
 }
 
-// Where a job stands for the worker: the label key and tag colour on lists.
 export function workerStatus(j) {
   switch (j.status) {
     case 'requested': return { k: 'newRequests', tone: 'saffron' };

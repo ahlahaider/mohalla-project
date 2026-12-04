@@ -1,6 +1,3 @@
-// Builds the Express app: middleware, routes, error handling.
-// Kept separate from server.js (which connects to MongoDB and starts listening)
-// so tests can load the app without a database.
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
@@ -18,7 +15,6 @@ import { AREAS, CATEGORIES } from './lib/rules.js';
 export const app = express();
 
 app.use(cors()); // lets the web app (a different address) call this API
-// Photo uploads are bigger than other requests, so they get their own size limit.
 app.use('/api/photos', express.json({ limit: '4mb' }), photoRoutes);
 app.use(express.json()); // reads JSON request bodies into req.body
 

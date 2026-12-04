@@ -1,16 +1,3 @@
-/* ==========================================================================
-   Mohalla customer app: the look in one file.
-   Warm "bazaar" palette: henna (brand), saffron (waiting / call), leaf green
-   (yes / go), chilli red (no / stop), on warm paper. Colours are variables,
-   so the team can retune the whole app here.
-
-   Rules this file follows for our users (slow readers, cheap Android phones):
-   - tap targets are at least 52px tall; main buttons are 60px
-   - buttons look "pressable" (solid colour + a darker edge below)
-   - green always means yes, red always means no, yellow means waiting
-   - text is 17px or larger; Urdu (Naskh) sits under key English labels
-   ========================================================================== */
-
 :root {
   --paper: #fbf4ea;
   --paper-deep: #f3e6d3;
@@ -58,7 +45,6 @@ h1, h2, h3, p { margin: 0; }
 input, textarea { font: inherit; }
 :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
 
-/* The phone-shaped column the whole app lives in (centred on bigger screens). */
 .app {
   max-width: var(--frame);
   min-height: 100dvh;
@@ -69,7 +55,7 @@ input, textarea { font: inherit; }
 .page { padding: 18px 18px 140px; }
 .page > * + * { margin-top: 18px; }
 
-/* ---------- bilingual text ---------- */
+/* bilingual text */
 .say { display: inline-flex; flex-direction: column; min-width: 0; }
 .say-main { display: block; }
 .ur {
@@ -90,7 +76,7 @@ h2.q .ur { font-size: 16px; }
 .muted { color: var(--ink-3); font-size: 15px; }
 .small { font-size: 15px; }
 
-/* ---------- icons (Phosphor duotone, recoloured into two-tone stickers) ---------- */
+/* icons */
 .ico {
   --s: 44px;
   --ico-bg: var(--paper-deep);
@@ -106,7 +92,7 @@ h2.q .ur { font-size: 16px; }
 }
 .ico--bare { background: none; width: auto; height: auto; }
 .ico svg { color: var(--ico-ink); display: block; overflow: visible; }
-/* Phosphor draws the soft "fill" layer at 20% opacity; we give it a real colour instead. */
+
 .ico svg [opacity="0.2"] { opacity: 1; fill: var(--ico-fill); }
 
 .tone-ink { --ico-bg: var(--paper-deep); --ico-fill: #e9cfae; --ico-ink: var(--ink); }
@@ -117,7 +103,6 @@ h2.q .ur { font-size: 16px; }
 .tone-cream { --ico-bg: rgba(255,255,255,.14); --ico-fill: #f7c25c; --ico-ink: #fff6e8; }
 .tone-wa { --ico-bg: transparent; --ico-fill: #8ff0b2; --ico-ink: #fff; }
 
-/* one colour family per service, so people learn them by colour too */
 .tone-plumber { --ico-bg: #dcedf6; --ico-fill: #84c3e6; --ico-ink: #134a68; }
 .tone-electrician { --ico-bg: #fdeec4; --ico-fill: #f9c437; --ico-ink: #7a4a00; }
 .tone-cleaner { --ico-bg: #def1e3; --ico-fill: #93d3a6; --ico-ink: #1d5536; }
@@ -127,7 +112,7 @@ h2.q .ur { font-size: 16px; }
 .tone-mechanic { --ico-bg: #e3e3ea; --ico-fill: #a9adc2; --ico-ink: #353a50; }
 .tone-fumigator { --ico-bg: #e9eed2; --ico-fill: #bccb6a; --ico-ink: #4b5410; }
 
-/* ---------- motion: each icon moves in a way that matches what it is ---------- */
+/* motion */
 @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
 @keyframes flash { 0%,100% { transform: scale(1); opacity: 1; } 30% { transform: scale(1.18); } 45% { opacity: .55; } 60% { opacity: 1; } }
 @keyframes sweep { 0%,100% { transform: rotate(0) translateX(0); } 30% { transform: rotate(-12deg) translateX(-3px); } 65% { transform: rotate(9deg) translateX(3px); } }
@@ -158,9 +143,8 @@ h2.q .ur { font-size: 16px; }
 .mo-spin :is(.ico-in, svg) { transform-origin: 50% 50%; }
 .mo-ring { --mo: ring 1s ease-in-out; }
 
-/* once when the page opens (on the wrapper, one after another) */
 .play-once .ico-in { animation: var(--mo, none); animation-delay: calc(var(--i, 0) * 120ms + 250ms); }
-/* again every time the icon, or the button/tile it sits in, is hovered, pressed or focused */
+
 .ico:not(.loop, .waiting):hover svg,
 :is(.moves, a, button, label):is(:hover, :active, :focus-visible) .ico:not(.loop, .waiting) svg { animation: var(--mo, none); }
 .loop .ico svg, .ico.loop svg { animation: var(--mo, none); animation-iteration-count: infinite; animation-duration: 2.6s; }
@@ -172,7 +156,7 @@ h2.q .ur { font-size: 16px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- buttons ---------- */
+/* buttons */
 .btn {
   --b: var(--leaf);
   --b-edge: var(--leaf-deep);
@@ -226,7 +210,7 @@ h2.q .ur { font-size: 16px; }
   text-underline-offset: 4px;
 }
 
-/* ---------- chips (choices) ---------- */
+/* chips */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips--grid { display: grid; grid-template-columns: 1fr 1fr; }
 .chip {
@@ -259,7 +243,6 @@ h2.q .ur { font-size: 16px; }
 .chip[aria-pressed="true"] .ico { --ico-bg: rgba(255,255,255,.18); --ico-ink: #fff; --ico-fill: #f7c25c; }
 .chip[disabled] { opacity: .45; cursor: default; }
 
-/* big square choices (two side by side): yes/no, channel, day */
 .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .choice {
   display: flex;
@@ -284,7 +267,7 @@ h2.q .ur { font-size: 16px; }
 .choice[aria-pressed="true"].no { border-color: var(--chilli); background: var(--chilli-tint); box-shadow: 0 4px 0 var(--chilli); }
 .choice .hint { font: 600 14px/1.3 var(--font); color: var(--ink-3); }
 
-/* ---------- tags & badges (small, not tappable) ---------- */
+/* tags & badges */
 .tag {
   display: inline-flex;
   align-items: center;
@@ -318,7 +301,7 @@ h2.q .ur { font-size: 16px; }
 
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--leaf); display: inline-block; flex: none; animation: pulse-dot 1.8s ease-out infinite; }
 
-/* ---------- cards & boxes ---------- */
+/* cards & boxes */
 .card {
   background: var(--card);
   border-radius: var(--r-lg);
@@ -335,7 +318,7 @@ h2.q .ur { font-size: 16px; }
 
 .section-label { font: 800 14px/1 var(--font); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-3); }
 
-/* ---------- top of inner pages ---------- */
+/* top of inner pages */
 .topbar {
   position: sticky;
   top: 0;
@@ -364,7 +347,7 @@ h2.q .ur { font-size: 16px; }
 }
 .back-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
 
-/* ---------- home header: a henna awning with a saffron scalloped edge ---------- */
+/* home header */
 .awning {
   background: var(--henna);
   color: #fff8ee;
@@ -415,7 +398,7 @@ h2.q .ur { font-size: 16px; }
 .area-btn .ur { color: #ffd9a3; font-size: 14px; }
 .area-btn .change { margin-left: auto; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- home category grid ---------- */
+/* home category grid */
 .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cat-tile {
   display: flex;
@@ -438,7 +421,7 @@ h2.q .ur { font-size: 16px; }
 .how-row { display: flex; gap: 12px; align-items: center; font-weight: 700; }
 .how-row .ico { --s: 46px; }
 
-/* ---------- bottom navigation & sticky action bars ---------- */
+/* bottom navigation & sticky action bars */
 .bottom-nav, .sticky-bar {
   position: fixed;
   bottom: 0;
@@ -485,7 +468,7 @@ h2.q .ur { font-size: 16px; }
   border-top: 2px solid var(--line);
 }
 
-/* ---------- photos ---------- */
+/* photos */
 .avatar--photo { object-fit: cover; padding: 0; }
 .photo-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .photo-thumb { position: relative; width: 88px; height: 88px; }
@@ -497,12 +480,12 @@ h2.q .ur { font-size: 16px; }
 .photo-row--view img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--r-sm); background: var(--paper-deep); cursor: zoom-in; }
 .spin { animation: spin 1s linear infinite; }
 
-/* ---------- a reported problem: both sides' words ---------- */
+/* a reported problem */
 .said { max-width: 88%; padding: 10px 12px; border-radius: var(--r-md); background: var(--paper-deep); }
 .said.mine { margin-left: auto; background: var(--leaf-tint); }
 .said .who { font: 800 13px/1.3 var(--font); color: var(--ink-3); }
 
-/* ---------- people ---------- */
+/* people */
 .avatar {
   --av: 64px;
   width: var(--av);
@@ -536,7 +519,7 @@ h2.q .ur { font-size: 16px; }
 .review .who { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
 .stars-row { display: inline-flex; gap: 2px; color: var(--saffron); }
 
-/* ---------- inputs ---------- */
+/* inputs */
 .field { display: block; }
 .field-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; margin-bottom: 8px; }
 .field-label .ur { font-size: 16px; color: var(--henna); }
@@ -607,7 +590,7 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 }
 .demo-ribbon b { font-size: 26px; letter-spacing: 6px; }
 
-/* ---------- numbered questions on forms ---------- */
+/* numbered questions on forms */
 .qcard { padding: 18px 16px; }
 .qcard > * + * { margin-top: 14px; }
 .qnum {
@@ -624,7 +607,7 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 }
 .qnum.done { background: var(--leaf); }
 
-/* ---------- job page ---------- */
+/* job page */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: relative; }
 .step { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 13px/1.2 var(--font); color: var(--ink-3); text-align: center; position: relative; }
 .step .ico { --s: 46px; border-radius: 50%; --ico-bg: var(--paper-deep); --ico-ink: #b9a391; --ico-fill: #e9dccb; }
@@ -693,7 +676,7 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 
 .next-line { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-md); border: 2px dashed var(--line); font-weight: 700; color: var(--ink-2); }
 
-/* ---------- sheets (confirm pop-ups from the bottom) ---------- */
+/* sheets */
 .sheet-back {
   position: fixed;
   inset: 0;
@@ -737,14 +720,14 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 .big-amount { font: 800 40px/1.1 var(--font); }
 .photo-full { width: 100%; border-radius: var(--r-md); background: var(--paper-deep); }
 
-/* ---------- stars input ---------- */
+/* stars input */
 .star-input { display: flex; justify-content: space-between; gap: 4px; }
 .star-btn { width: 60px; height: 60px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #dccab4; padding: 0; }
 .star-btn.on { color: var(--saffron); }
 .star-btn.on svg { animation: pop .3s ease-out; }
 .star-word { text-align: center; font-weight: 800; font-size: 20px; min-height: 28px; }
 
-/* ---------- my jobs list ---------- */
+/* my jobs list */
 .job-row { display: flex; gap: 14px; align-items: center; padding: 14px; }
 .job-row .ico { --s: 54px; }
 .job-row .info { flex: 1; min-width: 0; }
@@ -752,7 +735,7 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 .job-row .info .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .job-row .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 
-/* ---------- misc ---------- */
+/* misc */
 .center { text-align: center; }
 .stack > * + * { margin-top: 12px; }
 .row { display: flex; align-items: center; gap: 10px; }
@@ -769,7 +752,7 @@ textarea.input { font-size: 18px; font-weight: 600; min-height: 96px; resize: ve
 hr.soft { border: 0; height: 2px; background: var(--line); margin: 6px 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- log in / sign up: the two big doors ---------- */
+/* log in / sign up */
 .door {
   display: flex;
   align-items: center;

@@ -1,5 +1,3 @@
-// The first screen: a henna splash while we check for a saved login.
-// The root layout then sends the worker to /home or /welcome.
 import { View, Text } from 'react-native';
 import { C, F } from '../ui/theme';
 

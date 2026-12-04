@@ -1,21 +1,3 @@
-// Logging in and signing up.
-//
-// Customers (website): email + mobile number to sign up, then a username + 4-digit PIN.
-//   Sign-up:     POST /otp/request { email, phone, channel: 'email' } -> POST /otp/verify { challengeId, code }
-//                -> POST /username/free (optional check) -> POST /register (name + username + PIN)
-//   Every time:  POST /check { username } -> POST /login { username, pin }
-//   Forgot PIN:  POST /otp/request { username, channel: 'email', purpose: 'reset' } (code goes to
-//                the account's own email) -> POST /otp/verify -> POST /pin/reset
-//   (Typing the email or number instead of the username also works, for people who forget it.)
-//   Change number (settings): SMS or WhatsApp code to the new number, as for workers.
-//
-// Workers (worker app): mobile number + 4-digit PIN, codes by SMS or WhatsApp.
-//   Sign-up:     POST /phone -> POST /otp/request -> POST /otp/verify -> POST /register (+ work details)
-//   Every time:  POST /phone -> POST /login (number + PIN)
-//   Forgot PIN:  POST /otp/request (purpose "reset") -> POST /otp/verify -> POST /pin/reset
-//
-// Each app sends `app: 'customer' | 'worker'`, so a worker who opens the customer
-// website (or the other way round) is told which app to use. Admin keeps a password.
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -57,8 +39,6 @@ function emailOrFail(raw) {
   return email;
 }
 
-// Usernames: 3 to 20 small letters, numbers, dots or underscores, starting with a letter.
-// Stored lower-case, so "Sana" and "sana" are the same username.
 export function normaliseUsername(raw) {
   if (typeof raw !== 'string') return null;
   const username = raw.trim().toLowerCase();
@@ -71,9 +51,6 @@ function usernameOrFail(raw) {
   return username;
 }
 
-// What was typed on a login screen -> how to find the account.
-// Workers send `phone`. Customers send `username`, which may also be their email
-// (if they forgot the username) or a phone number (older accounts).
 function loginQuery(body) {
   if (body.phone != null) return { phone: phoneOrFail(body.phone) };
   const typed = String(body.username ?? body.email ?? '').trim();
@@ -83,8 +60,6 @@ function loginQuery(body) {
   return { username: usernameOrFail(typed) };
 }
 
-// Stops one computer asking for lots of emails (on top of the 30-second wait per address).
-// Kept in memory, so it resets when the API restarts; fine for one server.
 const mailRequests = new Map();
 function limitMail(req) {
   if (config.otp.emailMode === 'demo') return; // nothing is really sent
@@ -112,25 +87,21 @@ const loginReply = (user) => ({
   user: { ...user.toPublic(), phone: user.phone, username: user.username, email: user.email, language: user.language },
 });
 
-// A verified code is swapped for a short "OTP ticket": proof that this phone (or
-// email) was checked in the last 15 minutes. /register and /pin/reset require it.
 const makeTicket = (phone, purpose) => jwt.sign({ phone, purpose: `otp-${purpose}` }, config.jwtSecret, { expiresIn: `${PROOF_MINUTES}m` });
 
 function readTicket(ticket, purpose) {
   try {
     const payload = jwt.verify(ticket || '', config.jwtSecret);
     if (payload.purpose === `otp-${purpose}` && payload.phone) return payload.phone;
-  } catch { /* fall through */ }
+  } catch {}
   throw httpError(401, 'Your code expired. Ask for a new one.', { code: 'otp_expired' });
 }
 
 const codeExpired = () => httpError(401, 'Your code expired. Ask for a new one.', { code: 'otp_expired' });
 
-// Email tickets also point at the verified code in the database, which is
-// deleted when used, so one code makes one account (or one PIN reset).
 async function emailTicket(ticket, purpose) {
   let payload;
-  try { payload = jwt.verify(ticket || '', config.jwtSecret); } catch { /* handled below */ }
+  try { payload = jwt.verify(ticket || '', config.jwtSecret); } catch {}
   if (!payload || payload.purpose !== `otp-${purpose}` || !payload.email || !payload.otpId) throw codeExpired();
   const proof = await Otp.findOne({
     _id: payload.otpId, email: payload.email, purpose, channel: 'email', verifiedAt: { $ne: null }, expiresAt: { $gt: new Date() },
@@ -143,10 +114,6 @@ async function useUpProof(proof) {
   if (!(await Otp.findOneAndDelete({ _id: proof._id, verifiedAt: { $ne: null } }))) throw codeExpired();
 }
 
-// POST /api/auth/phone { phone, app? } -> { registered }   (worker app)
-// Decides the next screen: PIN (already has an account) or sign-up code.
-// Trade-off agreed with the team: this shows whether a number has an account,
-// as most Pakistani wallet apps do. The PIN lock keeps accounts safe.
 router.post('/phone', asyncRoute(async (req, res) => {
   const phone = phoneOrFail(req.body.phone);
   const user = await User.findOne({ phone }, 'role');
@@ -154,25 +121,17 @@ router.post('/phone', asyncRoute(async (req, res) => {
   res.json({ phone, registered: Boolean(user) });
 }));
 
-// POST /api/auth/check { username, app? } -> { registered }   (website login)
-// Same idea for customers: is there an account with this username (or email)?
 router.post('/check', asyncRoute(async (req, res) => {
   const user = await User.findOne(loginQuery(req.body), 'role');
   wrongApp(user, req.body.app);
   res.json({ registered: Boolean(user) });
 }));
 
-// POST /api/auth/username/free { username } -> { username, free }   (website sign-up)
 router.post('/username/free', asyncRoute(async (req, res) => {
   const username = usernameOrFail(req.body.username);
   res.json({ username, free: !(await User.exists({ username })) });
 }));
 
-// POST /api/auth/otp/request
-//   Customers: { channel: 'email', app: 'customer', email, phone }                (sign-up)
-//              { channel: 'email', app: 'customer', username, purpose: 'reset' }  (forgot PIN)
-//              { channel: 'sms' | 'whatsapp', phone, purpose: 'change' }         (new number, in settings)
-//   Workers:   { channel: 'sms' | 'whatsapp', phone, purpose?: 'signup' | 'reset' | 'change', app? }
 router.post('/otp/request', asyncRoute(async (req, res) => {
   const { channel, purpose = 'signup', app } = req.body;
   if (!CHANNELS.includes(channel)) throw httpError(400, 'Choose how to get the code');
@@ -211,19 +170,16 @@ router.post('/otp/request', asyncRoute(async (req, res) => {
     channel,
     validMinutes: OTP.validMinutes,
     resendSeconds: OTP.resendSeconds,
-    // Demo mode only: the screen shows this code, because no message was sent.
     ...(sent.demo && { demoCode: code }),
   });
 }));
 
-// Customers' codes, by email. Reset codes always go to the email saved on the
-// account, never to an address the caller typed.
 async function emailCode(req, res, purpose) {
   if (req.body.app !== 'customer') throw httpError(400, 'Choose SMS or WhatsApp');
   if (purpose === 'change') throw httpError(400, 'Unknown purpose');
 
   let email;
-  let phone; // sign-up: the customer's mobile number, so workers can call them (not checked with a code)
+  let phone;
   if (purpose === 'signup') {
     email = emailOrFail(req.body.email);
     phone = phoneOrFail(req.body.phone);
@@ -269,9 +225,6 @@ async function emailCode(req, res, purpose) {
   });
 }
 
-// POST /api/auth/otp/verify -> { ticket }
-//   Email (customers): { challengeId, purpose, code }
-//   Phone (workers):   { phone, purpose, code }
 router.post('/otp/verify', asyncRoute(async (req, res) => {
   const { purpose = 'signup' } = req.body;
   if (!PURPOSES.includes(purpose)) throw httpError(400, 'Unknown purpose');
@@ -301,7 +254,6 @@ async function verifyEmailCode(req, res, purpose) {
   if (!found) throw expired();
   if (found.tries >= OTP.maxTries) throw httpError(429, 'Too many wrong codes. Ask for a new one.', { code: 'otp_too_many' });
 
-  // Count the try first (in one step), so guesses sent at the same moment still count.
   const otp = await Otp.findOneAndUpdate(
     { _id: found._id, verifiedAt: null, tries: { $lt: OTP.maxTries } },
     { $inc: { tries: 1 } },
@@ -312,7 +264,6 @@ async function verifyEmailCode(req, res, purpose) {
     throw httpError(400, 'That code is not right. Check the email and try again.', { code: 'otp_wrong', triesLeft: OTP.maxTries - otp.tries });
   }
 
-  // Right code: keep it for 15 minutes as proof, used up by /register or /pin/reset.
   const verified = await Otp.findOneAndUpdate(
     { _id: otp._id, verifiedAt: null },
     { verifiedAt: now, expiresAt: new Date(now.getTime() + PROOF_MINUTES * 60 * 1000) },
@@ -323,11 +274,6 @@ async function verifyEmailCode(req, res, purpose) {
   res.json({ ticket, ...(purpose === 'reset' && { recipient: maskEmail(otp.email) }) });
 }
 
-// POST /api/auth/register  (after a sign-up code was verified)
-//   Customers: { role: 'customer', ticket, name, username, pin, area?, language? }  (email + number come from the ticket)
-//   Workers:   { role: 'worker', ticket, name, pin, language?, workerProfile: { skills, areasServed,
-//                priceMin?, priceMax?, gender? }, assistedBy?: { name, phone?, relation } }
-// Admin accounts are only made by the seed script, so nobody can register as an admin.
 router.post('/register', asyncRoute(async (req, res) => {
   const { role, name, language } = req.body;
   if (!APPS.includes(role)) throw httpError(400, 'Choose customer or worker');
@@ -404,14 +350,9 @@ function workerFields({ workerProfile: p = {}, assistedBy, photoUrl }) {
   return fields;
 }
 
-// POST /api/auth/login
-//   Customers: { username, pin, app: 'customer' }  (username may also be the email)
-//   Workers:   { phone, pin, app: 'worker' }
-//   Admin:     { phone, password }
 router.post('/login', asyncRoute(async (req, res) => {
   let query;
   try { query = loginQuery(req.body); } catch { query = null; } // badly typed = no such account
-  // +passwordHash: that field is hidden by default (select: false in the model).
   const user = query && await User.findOne(query).select('+passwordHash');
   const secret = String(req.body.pin ?? req.body.password ?? '');
 
@@ -441,11 +382,9 @@ router.post('/login', asyncRoute(async (req, res) => {
   res.json(loginReply(user));
 }));
 
-// POST /api/auth/pin/reset { ticket, pin, app? } — after a "reset" code was verified
-// (by email for customers, by phone for workers). Logs the person straight in.
 router.post('/pin/reset', asyncRoute(async (req, res) => {
   let byEmail = false;
-  try { byEmail = Boolean(jwt.verify(req.body.ticket || '', config.jwtSecret).email); } catch { /* checked below */ }
+  try { byEmail = Boolean(jwt.verify(req.body.ticket || '', config.jwtSecret).email); } catch {}
 
   let user;
   let proof;
@@ -469,9 +408,6 @@ router.post('/pin/reset', asyncRoute(async (req, res) => {
   res.json(loginReply(user));
 }));
 
-// ---------- settings: change PIN, change number, close account ----------
-
-// Checks the current PIN for a logged-in person (same lock rules as logging in).
 async function checkPin(userId, pin) {
   const user = await User.findById(userId).select('+passwordHash');
   const minutes = lockMinutesLeft(user);
@@ -486,7 +422,6 @@ async function checkPin(userId, pin) {
   return user;
 }
 
-// POST /api/auth/pin/change { pin, newPin } — knows the old PIN, wants a new one.
 router.post('/pin/change', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   if (!isValidPin(req.body.newPin)) throw httpError(400, 'Choose 4 numbers for your PIN', { code: 'bad_pin' });
   const user = await checkPin(req.user._id, req.body.pin);
@@ -495,8 +430,6 @@ router.post('/pin/change', requireAuth('customer', 'worker'), asyncRoute(async (
   res.json({ ok: true });
 }));
 
-// POST /api/auth/phone/change { ticket } — after a code sent to the NEW number was verified
-// (otp/request + otp/verify with purpose "change", by SMS or WhatsApp).
 router.post('/phone/change', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   const phone = readTicket(req.body.ticket, 'change');
   if (await User.exists({ phone })) throw httpError(409, 'This number already has an account.', { code: 'number_taken' });
@@ -505,9 +438,6 @@ router.post('/phone/change', requireAuth('customer', 'worker'), asyncRoute(async
   res.json({ phone });
 }));
 
-// POST /api/auth/close { pin } — close my own account.
-// Jobs stay on the record (disputes are judged against it); the person can no
-// longer log in, workers stop showing in search, waiting requests are cancelled.
 router.post('/close', requireAuth('customer', 'worker'), asyncRoute(async (req, res) => {
   await checkPin(req.user._id, req.body.pin);
   const me = req.user._id;
@@ -532,7 +462,7 @@ router.post('/close', requireAuth('customer', 'worker'), asyncRoute(async (req, 
   res.json({ ok: true });
 }));
 
-// GET /auth/me — who am I? The apps call this on start-up.
+// GET /auth/me - who am I? The apps call this on start-up.
 router.get('/me', requireAuth(), (req, res) => {
   res.json({ user: { ...req.user.toPublic(), phone: req.user.phone, username: req.user.username, email: req.user.email, address: req.user.address, language: req.user.language, strikes: req.user.strikes.length, assistedBy: req.user.assistedBy?.name ? { name: req.user.assistedBy.name, relation: req.user.assistedBy.relation } : undefined } });
 });

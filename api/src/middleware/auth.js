@@ -1,6 +1,3 @@
-// Login works with JSON Web Tokens (JWT): on login the API signs a token
-// holding the user's id; the apps send it back on every request in the
-// "Authorization: Bearer <token>" header. The same scheme works for web and mobile.
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import User from '../models/User.js';
@@ -10,7 +7,6 @@ export function signToken(user) {
   return jwt.sign({ sub: user._id.toString(), role: user.role }, config.jwtSecret, { expiresIn: config.tokenExpiry });
 }
 
-// requireAuth() = any logged-in user; requireAuth('admin') = admins only, etc.
 export function requireAuth(...roles) {
   return async (req, res, next) => {
     try {

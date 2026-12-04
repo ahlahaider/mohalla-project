@@ -1,6 +1,3 @@
-// The worker app's look, kept identical to the customer website (web/src/ui/app.css):
-// henna (brand), saffron (waiting / call), leaf green (yes / go), chilli red (no / stop),
-// on warm paper. Change a colour here and it changes everywhere in the app.
 export const C = {
   paper: '#fbf4ea',
   paperDeep: '#f3e6d3',
@@ -28,7 +25,6 @@ export const C = {
   creamUr: '#ffd9a3',
 };
 
-// Custom fonts in React Native pick their weight by name, not by fontWeight.
 export const F = {
   regular: 'Baloo2_500Medium',
   semi: 'Baloo2_600SemiBold',
@@ -40,7 +36,6 @@ export const F = {
 
 export const R = { lg: 22, md: 16, sm: 12, pill: 999 };
 
-// Two-tone icon colours: [background, soft fill, ink]. Same values as the tone-* classes on the website.
 export const TONES = {
   ink: ['#f3e6d3', '#e9cfae', '#2b1d17'],
   henna: ['#f8e0d5', '#f0a58c', '#8c2f1b'],

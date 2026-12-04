@@ -1,7 +1,3 @@
-// Making and sending one-time codes. The routes don't know HOW a code is
-// sent: they call sendCode(), and the mode in config.js decides.
-// Customers: email (lib/email.js). Workers: SMS or WhatsApp.
-// Adding real SMS later = one more sender function here + OTP_SMS_MODE.
 import crypto from 'node:crypto';
 import { config } from '../config.js';
 import { httpError } from './http.js';
@@ -18,13 +14,11 @@ export const CHANNELS = ['sms', 'whatsapp', 'email'];
 
 export const modeFor = (channel) => ({ email: config.otp.emailMode, sms: config.otp.smsMode }[channel] || config.otp.whatsappMode);
 
-// Demo mode always uses the same code so the presenter (and tests) know it.
 export function makeCode(channel) {
   if (modeFor(channel) === 'demo') return config.otp.demoCode;
   return String(crypto.randomInt(0, 10 ** OTP.length)).padStart(OTP.length, '0');
 }
 
-// "03001234567" -> "923001234567" (the international format both services want)
 export const international = (phone) => `92${phone.slice(1)}`;
 
 // English, Roman Urdu and Urdu, so everyone can read it.
@@ -44,15 +38,11 @@ export async function sendCode({ phone, email, channel, code }) {
   throw new Error(`No sender for ${channel} in mode "${mode}". Check OTP_${channel.toUpperCase()}_MODE in .env`);
 }
 
-// The message the customer sees when sending fails. The real reason goes to the server log.
 const sendFailed = (detail) => {
   console.error('[otp] WhatsApp send failed:', detail);
   return httpError(502, "We couldn't send the WhatsApp message. Try again, or choose SMS.", { code: 'otp_send_failed' });
 };
 
-// Twilio WhatsApp sandbox: https://www.twilio.com/docs/whatsapp/sandbox
-// The receiving phone must first send the sandbox's "join <word>" message
-// (see README), otherwise Twilio refuses with error 63015/63016.
 async function sendWithTwilio(phone, code) {
   const { accountSid, authToken, whatsappFrom } = config.twilio;
   if (!accountSid || !authToken) throw sendFailed('TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN missing in .env');
@@ -74,9 +64,6 @@ async function sendWithTwilio(phone, code) {
   return { demo: false };
 }
 
-// Meta WhatsApp Cloud API: https://developers.facebook.com/docs/whatsapp/cloud-api
-// Business-started messages must use an approved template. An "Authentication"
-// template has the code in its body and a copy-code button, so both get the code.
 async function sendWithMeta(phone, code) {
   const { accessToken, phoneNumberId, template, language, apiVersion } = config.meta;
   if (!accessToken || !phoneNumberId) throw sendFailed('META_WA_ACCESS_TOKEN / META_WA_PHONE_NUMBER_ID missing in .env');

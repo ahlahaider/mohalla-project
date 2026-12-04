@@ -1,5 +1,3 @@
-// Screen 1 · Home. No account needed.
-// Pick your area once (remembered on this phone), then tap a service.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Translate, UserCircleCheck, Handshake, Money, Lifebuoy } from '@phosphor-icons/react';

@@ -1,8 +1,3 @@
-// Screen 6: Send a price. One screen for the three kinds of price:
-//   visit     - the visit charge (for coming and checking)
-//   quote     - the full work price
-//   amendment - extra work after the price was agreed (needs a few words: what is it?)
-// Big keypad, quick amounts, and a preview of exactly what the customer will see.
 import { useCallback, useState } from 'react';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { Screen, TopBar, P, Btn, Box, AmountPad, Field, Input, ErrorBox, Loading } from '../../../ui/kit';

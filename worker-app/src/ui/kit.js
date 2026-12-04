@@ -1,4 +1,3 @@
-// Shared pieces for every screen, matching the customer website (web/src/ui/kit.jsx + app.css).
 import { useEffect, useRef } from 'react';
 import {
   ActivityIndicator, Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable,
@@ -15,12 +14,8 @@ import { errorText, initials, photoUri } from '../lib/api';
 
 const native = Platform.OS !== 'web';
 
-// ---------- text ----------
-// Main line (English or Roman Urdu, follows the toggle) with Urdu script beneath it.
 export function Say({ main, ur, size = 17, weight = 'bold', color = C.ink, urColor, urSize, align = 'left', lines, style }) {
   const center = align === 'center';
-  // Outer box: lets a row centre it vertically. Inner box: as wide as the longer line,
-  // so the Urdu line sits right-aligned under the English, like the website.
   return (
     <View style={[{ flexShrink: 1, maxWidth: '100%', justifyContent: 'center' }, style]}>
       <View style={{ alignSelf: center ? 'center' : 'flex-start', maxWidth: '100%' }}>
@@ -64,7 +59,6 @@ const BTN = {
   off: ['#dccdb9', '#c3b199', '#fffaf3'],
 };
 
-// kind: colour (see BTN). icon + motion: a Phosphor icon that dances when pressed.
 export function Btn({ kind = 'leaf', main, ur, k, vars, icon, motion = 'wiggle', iconTone, onPress, disabled, busy, small, style }) {
   const { t, u } = useLang();
   const [face, edge, text, border] = BTN[disabled ? 'off' : kind];
@@ -157,9 +151,6 @@ export const Tag = ({ tone = 'saffron', children }) => (
   </View>
 );
 
-// ---------- screen frame ----------
-// Every screen: warm paper background, safe areas, a scrolling body and an optional
-// sticky bar at the bottom (main buttons) or the bottom navigation.
 export function Screen({ children, top, bottom, nav, scroll = true, pad = 18, bg = C.paper, topColor, refreshControl, scrollRef }) {
   const insets = useSafeAreaInsets();
   const body = scroll ? (
@@ -203,7 +194,6 @@ export function TopBar({ title, ur, sub, onBack, right }) {
   );
 }
 
-// Home header: a henna awning with a saffron scalloped edge (like a shop front).
 export function Awning({ children }) {
   return (
     <View style={{ zIndex: 2 }}>
@@ -223,7 +213,6 @@ export function Scallops() {
   );
 }
 
-// The dark bar at the bottom of the four main screens. `badges` shows a red count on a tab.
 const TABS = [
   { href: '/home', k: 'navJobs', icon: ClipboardText, motion: 'wiggle' },
   { href: '/near', k: 'navNear', icon: MapPin, motion: 'roll' },
@@ -289,7 +278,6 @@ export function PinBoxes({ value, length = 4, hidden = true }) {
   );
 }
 
-// Big number pad. `extra` is the key left of 0 ('' = none, '00' for amounts).
 export function Keypad({ onKey, onDelete, extra = '', disabled }) {
   const { t } = useLang();
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', extra, '0', 'del'];
@@ -455,7 +443,6 @@ export function ErrorBox({ error, onRetry }) {
   );
 }
 
-// Rises into place when a screen opens (cards, list rows), one after another.
 export function RiseIn({ i = 0, children, style }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {

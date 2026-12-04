@@ -1,6 +1,3 @@
-// Email codes for customers: signing up and "forgot PIN".
-// Gmail delivers the code (through an App Password); the API makes the code and
-// only ever stores its hash. Never return a real code to the app or log it.
 import nodemailer from 'nodemailer';
 import { config } from '../config.js';
 import { httpError } from './http.js';
@@ -11,14 +8,11 @@ export function normaliseEmail(raw) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
-// "s***@gmail.com": enough for the person to recognise their address on screen.
 export const maskEmail = (email) => {
   const [name, domain] = email.split('@');
   return `${name.slice(0, 1)}***@${domain}`;
 };
 
-// Returns { demo: true } when nothing was sent (OTP_EMAIL_MODE=demo, for testing
-// without a Gmail account); the screen then shows the code instead.
 export async function sendEmailCode(email, code) {
   if (config.otp.emailMode === 'demo') return { demo: true };
   const { user, appPassword } = config.gmail;

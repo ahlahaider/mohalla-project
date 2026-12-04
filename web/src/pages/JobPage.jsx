@@ -1,9 +1,3 @@
-// Screen 6 · The job page. The job agreement is shown as a timeline that grows
-// as the job moves on. This IS the trust system, so it must be very clear:
-//   - every price the worker sends shows up here,
-//   - nothing counts until the customer taps "OK, agree",
-//   - entries are never edited: a "No" stays on the record and the worker sends a new price.
-// The page checks for news every 15 seconds, so a new price appears without reloading.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -72,14 +66,12 @@ export default function JobPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Check for news every 15 seconds while the job is still moving (and the tab is open).
   useEffect(() => {
     if (job && !ACTIVE.includes(job.status) && job.status !== 'completed') return undefined;
     const tick = setInterval(() => { if (document.visibilityState === 'visible') load(); }, POLL_MS);
     return () => clearInterval(tick);
   }, [job, load]);
 
-  // Show a "price waiting" bar at the bottom while the waiting card is off screen.
   const waitingId = job?.agreement?.find((e) => e.status === 'proposed')?._id;
   useEffect(() => {
     const el = firstWaitingRef.current;
@@ -103,7 +95,6 @@ export default function JobPage() {
 
   if (!job) return <><TopBar title="" back="/jobs" />{error ? <main className="page"><ErrorBox>{errorText(error, L)}</ErrorBox></main> : <Loading />}</>;
 
-  // A posted job nobody has been picked for yet: show the workers' prices instead.
   if (job.mode === 'quotes' && !job.worker) {
     return <Offers job={job} reload={load} whenLine={whenText(job.preferredTime, t)} status={jobStatus(job)} />;
   }
@@ -224,7 +215,6 @@ export default function JobPage() {
         </div>
       </main>
 
-      {/* bottom bar: only while a price is waiting and its card is scrolled out of view */}
       {hasWaiting && waitingOffscreen && (
         <div className="sticky-bar row spread" style={{ background: 'var(--saffron-tint)', borderTopColor: 'var(--saffron)' }}>
           <span style={{ fontWeight: 800 }}>{t('priceWaiting')}</span>
@@ -235,7 +225,6 @@ export default function JobPage() {
         </div>
       )}
 
-      {/* "are you sure?" before agreeing to money */}
       <Sheet open={Boolean(confirming)} onClose={() => setConfirming(null)} label={t('confirmAgreeQ', { amount: '' })}>
         {confirming && (
           <>
@@ -271,8 +260,6 @@ export default function JobPage() {
     </>
   );
 
-  // What happens next, at the end of the timeline. (A plain function, not a component,
-  // so it doesn't re-mount every time the page refreshes.)
   function nextStep({ job: j, name: n, service: svc, hasWaiting: waiting }) {
     if (j.status === 'requested') {
       return <Line icon={Hourglass} waiting text={t('next_requested', { name: n, time: j.expiresAt ? timeOf(j.expiresAt) : '' })} />;
@@ -416,7 +403,6 @@ function Line({ icon, text, waiting = false }) {
   );
 }
 
-// A reported problem: what each side said, Mohalla's decision, and a box to add your side.
 function DisputeCard({ job, name, onSent }) {
   const L = useLang();
   const { t } = L;

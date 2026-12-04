@@ -1,11 +1,8 @@
-// The four smaller collections, kept in one file because each is short.
 import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model });
 
-// Ratings go both ways. visibleAt hides a rating until both sides have rated
-// (or 7 days pass), so nobody can retaliate after reading the other's review.
 const reviewSchema = new Schema({
   job: { ...ref('Job'), required: true },
   from: { ...ref('User'), required: true },

@@ -1,6 +1,3 @@
-// Shrinks a photo in the browser and uploads it to the API.
-// Phone photos are 3-8 MB; we resize to 1200px wide and save as JPEG, so each
-// upload is about 100-300 KB (fast on mobile data, small in the database).
 import { api } from './api.js';
 
 const MAX_WIDTH = 1200;

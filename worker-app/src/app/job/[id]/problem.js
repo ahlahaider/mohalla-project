@@ -1,6 +1,3 @@
-// "Problem?": report a dispute about this job to Mohalla.
-// Before the work is finished only "not there" and safety problems make sense;
-// after it, also payment and price/work problems (within 48 hours).
 import { useCallback, useState } from 'react';
 import { View, Image } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';

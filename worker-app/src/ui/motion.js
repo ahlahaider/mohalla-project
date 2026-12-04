@@ -1,8 +1,3 @@
-// Icons that move, like on the customer website:
-//   - once when the screen opens (`play` prop, one after another with `i`)
-//   - again every time the button/tile they sit in is pressed, or hovered in the web preview
-//   - the hourglass keeps turning while something is waiting (`loop`)
-// Each service has its own movement: the wrench wiggles, the lightning flashes, the broom sweeps…
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, View, AccessibilityInfo } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -10,7 +5,6 @@ import { TONES } from './theme';
 
 const native = Platform.OS !== 'web';
 
-// [progress, value] keyframes, the same numbers as the mo-* animations in web/src/ui/app.css.
 const MOTIONS = {
   wiggle: { ms: 700, rotate: [[0, 0], [0.25, -14], [0.6, 10], [1, 0]] },
   flash: { ms: 700, scale: [[0, 1], [0.3, 1.18], [1, 1]], opacity: [[0, 1], [0.3, 1], [0.45, 0.55], [0.6, 1], [1, 1]] },
@@ -30,8 +24,6 @@ const lerp = (v, frames, unit = '') => v.interpolate({
   outputRange: frames.map((f) => (unit ? `${f[1]}${unit}` : f[1])),
 });
 
-// ---------- the "something was pressed/hovered" signal ----------
-// A Tap tells every icon inside it to play its movement.
 const PlayContext = createContext(null);
 
 function usePlaySignal() {
@@ -45,12 +37,9 @@ function usePlaySignal() {
 let reduceMotion = false;
 AccessibilityInfo.isReduceMotionEnabled?.().then((v) => { reduceMotion = Boolean(v); }).catch(() => {});
 
-// ---------- Ico: a two-tone icon on a soft coloured square ----------
-// icon: a Phosphor icon component. tone: colour family (see TONES). motion: one of MOTIONS.
 export function Ico({ icon: Icon, tone = 'ink', size = 26, box, motion, play = false, i = 0, loop = false, round = false, colors, style }) {
   const s = box ?? Math.round(size * 1.65);
   const [bg, fill, ink] = colors || TONES[tone] || TONES.ink;
-  // Rests at the END of its movement (1), so icons sit at their normal size between plays.
   const v = useRef(new Animated.Value(1)).current;
   const m = MOTIONS[motion];
   const signal = useContext(PlayContext);
@@ -95,10 +84,6 @@ export function Ico({ icon: Icon, tone = 'ink', size = 26, box, motion, play = f
   );
 }
 
-// ---------- Tap: anything pressable ----------
-// Looks "pushable": a solid face on a darker edge. Pressing pushes the face down
-// onto the edge (like the website's buttons) and makes the icons inside dance.
-//   face: background colour, edge: the darker strip under it, border: optional outline colour
 export function Tap({ onPress, disabled, face, edge, border, radius = 16, depth = 4, style, faceStyle, children, haptic = true, accessibilityLabel, accessibilityRole = 'button', selected }) {
   const signal = usePlaySignal();
   const fire = () => { if (!disabled) signal.fire(); };
@@ -141,7 +126,6 @@ export function Tap({ onPress, disabled, face, edge, border, radius = 16, depth 
   );
 }
 
-// Lets a screen make icons in a non-pressable area dance together (e.g. a card's header).
 export function usePlayGroup() {
   return usePlaySignal();
 }

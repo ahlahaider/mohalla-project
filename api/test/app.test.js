@@ -1,5 +1,3 @@
-// Checks the app wiring without a database: health check, metadata,
-// and that protected routes refuse requests with no login token.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';

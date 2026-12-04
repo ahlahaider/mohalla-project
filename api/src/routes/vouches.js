@@ -1,4 +1,3 @@
-// Vouching: experienced workers put their own reputation behind a newcomer.
 import { Router } from 'express';
 import User from '../models/User.js';
 import { Vouch } from '../models/others.js';
@@ -8,8 +7,6 @@ import { canVouch } from '../lib/rules.js';
 
 const router = Router();
 
-// Vouch for a worker, found by id (POST /api/vouches/:workerId)
-// or by mobile number (POST /api/vouches { phone }), which is what the worker app uses.
 async function vouchFor(req, res, target) {
   if (!target) throw httpError(404, 'No worker with this number', { code: 'no_worker' });
   if (req.user._id.equals(target._id)) throw httpError(400, "You can't vouch for yourself", { code: 'vouch_self' });
@@ -33,7 +30,7 @@ router.post('/:workerId', requireAuth('worker'), asyncRoute(async (req, res) => 
   await vouchFor(req, res, await User.findOne({ _id: req.params.workerId, role: 'worker' }));
 }));
 
-// DELETE /api/vouches/:workerId — withdraw a vouch (frees up a slot).
+// DELETE /api/vouches/:workerId - withdraw a vouch (frees up a slot).
 router.delete('/:workerId', requireAuth('worker'), asyncRoute(async (req, res) => {
   const result = await Vouch.updateOne({ from: req.user._id, to: req.params.workerId, active: true }, { active: false });
   if (!result.modifiedCount) throw httpError(404, 'No active vouch for this worker');

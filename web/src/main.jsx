@@ -1,5 +1,3 @@
-// Starting point of the web app: wraps everything in the router, the login
-// state and the language setting, then shows <App />.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

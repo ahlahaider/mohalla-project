@@ -1,8 +1,3 @@
-// All of Mohalla's trust rules live in this one file.
-// Every number here comes from the spec doc, so if the team changes a rule
-// (say, 3 strikes becomes 4), it changes here and nowhere else.
-// The functions are "pure" (no database), which makes them easy to unit test.
-
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -16,14 +11,10 @@ export const UNRESOLVED_FLAG = { count: 3, withinDays: 30 };
 export const NEW_ACCOUNT_JOBS = 5;       // fewer completed jobs than this shows "New"
 export const VOUCH = { minCompletedJobs: 10, minCompletionRate: 0.9, maxActive: 3, probationJobs: 10 };
 
-// A 4-digit PIN has only 10,000 options, so after 5 wrong tries the number is
-// locked for a while. That makes guessing someone's PIN take months, not minutes.
 export const PIN_LOCK = { maxTries: 5, lockMinutes: 10 };
 
 export const isValidPin = (pin) => /^\d{4}$/.test(String(pin ?? ''));
 
-// Called after a wrong PIN. Counts the try and locks the account once the
-// limit is reached. Works on a plain object or a Mongoose document; the caller saves it.
 export function recordWrongPin(user, now = new Date()) {
   user.failedLogins = (user.failedLogins || 0) + 1;
   if (user.failedLogins >= PIN_LOCK.maxTries) {
@@ -45,8 +36,6 @@ export const CATEGORIES = [
   'mechanic', 'fumigator', 'painter', 'ac-technician',
 ];
 
-// Karachi areas and the areas next to them. Searching one area also shows
-// workers from its neighbours. Rough starting list: adjust it as a team.
 export const AREAS = {
   'dha': ['clifton', 'korangi'],
   'clifton': ['dha', 'saddar'],
@@ -69,26 +58,22 @@ export function requestExpiry(now = new Date()) {
   return new Date(now.getTime() + REQUEST_EXPIRY_HOURS * HOUR);
 }
 
-// A posted job ("let workers send prices") stays open this long for prices.
 export function postExpiry(now = new Date()) {
   return new Date(now.getTime() + POST_OPEN_HOURS * HOUR);
 }
 
-// Unanswered direct requests and posted jobs nobody was picked for both run out.
 export function isExpired(job, now = new Date()) {
   return ['requested', 'open'].includes(job.status) && job.expiresAt && job.expiresAt < now;
 }
 
-// Total agreed price = every accepted entry (visit + quote + amendments + parts).
+// only accepted entries count towards the price
 export function agreementTotal(agreement = []) {
   return agreement
     .filter((e) => e.status === 'accepted')
     .reduce((sum, e) => sum + e.amount, 0);
 }
 
-// Which agreement entries a worker may propose, given the job's status.
-// Visit charge and full quote come before the job is "agreed";
-// amendments and parts only after, because they change an agreed price.
+// visit charge and full price come first; extra work and parts only after the price is agreed
 export function canPropose(kind, job) {
   const hasAcceptedQuote = job.agreement.some((e) => e.kind === 'quote' && e.status === 'accepted');
   if (kind === 'visit' || kind === 'quote') return job.status === 'accepted' && !hasAcceptedQuote;
@@ -127,8 +112,6 @@ export function strikeConsequence(count) {
   return { status: 'warning' };
 }
 
-// Adds a strike to a user object and updates its status. Works on a plain
-// object or a Mongoose document; the caller saves it.
 export function applyStrike(user, { reason, dispute }, now = new Date()) {
   user.strikes = user.strikes || [];
   user.strikes.push({ reason, dispute, at: now });
@@ -144,7 +127,6 @@ export function applyStrike(user, { reason, dispute }, now = new Date()) {
 
 export function disputeWindowOpen(job, type, now = new Date()) {
   if (job.completedAt) return now - job.completedAt <= DISPUTE_WINDOW_HOURS * HOUR;
-  // Before completion (once accepted): a no-show, or a safety problem, which can't wait.
   return ['no-show', 'misconduct'].includes(type) && ['accepted', 'agreed'].includes(job.status);
 }
 

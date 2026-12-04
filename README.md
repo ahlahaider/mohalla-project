@@ -1,222 +1,252 @@
 # Mohalla
 
-A marketplace for hiring local workers in Karachi (plumbers, electricians, cleaners and more), with trust built in through a confirmed job agreement, ratings on both sides, vouching and evidence-based disputes. The full spec is in the team's "Mohalla — Project Spec v1" doc.
+Mohalla helps people in Karachi hire local workers (plumbers, electricians, cleaners, painters, AC repair and more). Customers use a website; workers use a phone app. Prices, cash and ratings are confirmed by both sides, so there is a clear record if something goes wrong.
+
+Both apps are designed for people who may not read comfortably: big buttons, icons for everything, number keypads, and text in English or Roman Urdu with Urdu script underneath.
+
+## What's in the repo
 
 ```
-mohalla/
-├── api/          Node + Express + MongoDB. One API for both apps; all trust rules live here.
-├── web/          React + Vite. Customers (search, request, agreement, rating) and admin screens.
-└── worker-app/   Expo (React Native) + Expo Router. Workers: requests, prices, parts with bill photos, cash, ratings, earnings, vouching.
+mohalla-project/
+├── api/          Express + MongoDB API, used by both apps
+├── web/          Customer website + admin screens (React + Vite)
+├── worker-app/   Worker phone app (Expo / React Native)
+├── docs/         Wireframes
+└── DEMO-DATA.md  Every demo account and what to try with it
 ```
 
-## How the pieces fit
+```
+ worker-app ─┐
+             ├──>  api (Express)  ──>  MongoDB Atlas
+ web ────────┘
+```
 
-- **Both apps only talk to the API.** Neither app decides anything important. The API checks who you are, what state the job is in, and whether the action is allowed. That way the web app and the worker app can never disagree about the rules.
-- **The trust rules are all in `api/src/lib/rules.js`.** Expiry times, the 48-hour dispute window, strike consequences and vouching limits are all set there. Change a number there and it changes everywhere. These rules have unit tests in `api/test/rules.test.js`.
-- **The job agreement lives inside each job** (`api/src/models/Job.js`). Entries are only ever added or accepted/rejected, never edited. That list is "the record" disputes are judged against.
+The apps never decide anything important themselves. The API checks who you are, what state the job is in and whether an action is allowed, so the website and the worker app always follow the same rules.
 
-## The customer web app (`web/`)
+## Running it locally
 
-Built phone-first for customers who may read slowly: big buttons and chips, an icon beside every service, action and time slot, and English (or Roman Urdu, with the toggle) with Urdu script underneath key labels.
+You need **Node.js 20+** and a **MongoDB Atlas** connection string (free tier is fine). Ask a teammate for the team's string, or make your own cluster (see [Setting up Atlas](#setting-up-atlas)).
 
-| Screen | Address | Needs login? |
-| --- | --- | --- |
-| 1 Home: pick area, pick a service | `/` | No |
-| 2 Results with filter chips | `/find/:category` | No |
-| 3 Worker profile | `/workers/:id` | No |
-| 4 Log in (username → PIN) / sign up (email + mobile number → emailed code → name → username → PIN) | `/login?returnTo=…` | — |
-| 5 Request: problem, day + time, address | `/workers/:id/request` | Yes |
-| 6 Job page: the price agreement timeline | `/jobs/:id` | Yes |
-| 7 Finish: on time? cash? stars | `/jobs/:id/finish` | Yes |
-| Post a job: workers nearby send prices, you pick one | `/find/:category/post` (then `/jobs/:id`) | Yes |
-| My jobs, Something wrong?, Help | `/jobs`, `/jobs/:id/problem`, `/help` | Yes (Help: no) |
-| Me: my details (name, home area, saved address), change PIN, change number (SMS or WhatsApp code), language, report someone, log out, close account | `/me`, `/me/details`, `/me/pin`, `/me/phone`, `/report`, `/me/close` | Yes |
+### 1. API
 
-Login only appears when someone taps "Ask [name] to come" or opens My jobs, and then sends them back where they were.
-
-- `web/src/ui/app.css`: the whole look (colours are variables at the top).
-- `web/src/ui/kit.jsx`: shared pieces (bilingual labels, icons, keypad, pop-up sheets).
-- `web/src/i18n.jsx`: every word as [English, Roman Urdu, Urdu]. **Have native speakers check the Urdu.**
-- Icons are [Phosphor](https://phosphoricons.com) "duotone", recoloured per service in `app.css`; their movements are the `mo-*` animations there.
-- Admin screens keep their original desktop look at `/admin` (password login at `/admin/login`).
-
-## The worker app (`worker-app/`)
-
-Same look, words and moving icons as the customer website, rebuilt for phones with Expo. Every file in `worker-app/src/app/` is a screen (Expo Router).
-
-| Screen | File |
-| --- | --- |
-| Welcome: I'm new / I have an account / Someone is helping me | `welcome.js` |
-| Log in (number → PIN, forgot PIN) | `login.js` |
-| Sign up in 4 steps: number + code → work → areas + price → name, man/woman, photo, PIN | `signup.js` |
-| Home: "I'm working today" switch, new requests with a countdown ring, my jobs | `home.js` |
-| New request: customer's rating and paid-in-full record, problem, photos, when; yes / no | `request/[id].js` |
-| Job page: address + call/WhatsApp/map, the 4 steps (visit charge, full price, parts and extra work, cash) | `job/[id]/index.js` |
-| Send a price (visit charge, full price or extra work) | `job/[id]/price.js` |
-| Add a part with a photo of the bill | `job/[id]/part.js` |
-| Got the cash? Rate the customer | `job/[id]/paid.js` |
-| Report a problem (with photos) | `job/[id]/problem.js` |
-| Jobs near you: posted jobs to send a price for, and the prices I sent | `near.js`, `post/[id].js` |
-| My earnings (week / month), vouching | `earnings.js`, `vouch.js` |
-| Me: "get more requests" checklist, my profile, my work, how customers see me, change PIN, change number, language, help, log out, close account | `me.js`, `settings/*.js`, `help.js` |
-
-- `src/ui/theme.js`: the colours (same as `web/src/ui/app.css`). `src/ui/kit.js`: buttons, chips, cards, keypad, sheets.
-- `src/ui/motion.js`: the icon movements. Icons dance once when a screen opens and again each time their button is pressed (or hovered in the web preview).
-- `src/lib/i18n.js`: every word as [English, Roman Urdu, Urdu]. **Have native speakers check the Urdu.**
-- Home checks for new requests every 15 seconds while the app is open and buzzes when one arrives. (Phone notifications while the app is closed need a development build; see "Next" below.)
-
-## Posted jobs ("let workers send prices")
-Besides asking one worker, a customer can post a job from the results page. Workers whose services and areas match see it under **Near you** and send one full price each (with a short note). The customer sees every price with the worker's rating and jobs done, but no phone numbers, and picks one: that price goes on the record as the agreed full price, and the job continues like any other (extras still need the customer's OK). A post stays open for 24 hours (`POST_OPEN_HOURS` in `rules.js`).
-
-## Closing an account
-"Close my account" (customers and workers) needs the PIN and is refused while a job is going on or a problem report is open. Waiting requests are cancelled; old jobs and ratings stay on the record because disputes are judged by it. A closed number can't log in (admin can reopen it).
-
-## Photos
-Bill photos, the customer's problem photos, dispute evidence and worker profile photos are stored in MongoDB (`api/src/models/Photo.js`), so no extra account is needed. Both apps shrink each photo to 1200px before uploading (about 100–300 KB). `POST /api/photos` returns an address like `/api/photos/<long random key>` that is saved on the job.
-
-## Setting it up (first time)
-
-You need **Node.js 20 or newer** and a free **MongoDB Atlas** account.
-
-### 1. Create the database
-1. Sign up at mongodb.com/atlas and create a free cluster.
-2. Under Database Access, add a user with a password.
-3. Under Network Access, allow your IP (or 0.0.0.0/0 for the course project).
-4. Click Connect → Drivers and copy the connection string. It starts with `mongodb+srv://`.
-
-*Why Atlas:* it's free, nobody has to install MongoDB locally, and the whole team shares one database.
-
-### 2. Run the API
 ```bash
 cd api
-npm install                 # downloads Express, Mongoose, etc.
-cp .env.example .env        # then paste your connection string into MONGO_URI
-npm run seed                # fills the database with demo users and jobs (wipes it first!)
-npm run dev                 # starts the API on http://localhost:4000, restarts when you save
+npm install
+cp .env.example .env     # then fill in MONGO_URI and JWT_SECRET (see below)
+npm run seed             # fills the database with demo data - WIPES it first
+npm run dev              # http://localhost:4000
 ```
-`npm run seed` fills the database with demo data for every screen: 56 workers covering every service in every area, 15 customers, and jobs in every state. **[DEMO-DATA.md](DEMO-DATA.md) lists every account and what to try with each.** Everyone uses PIN `1234`. A few to start with:
-- Customers (website, username + PIN `1234`): `sana`, `bilal`, `khadija`
-- Workers (worker app, number + PIN `1234`): `03111111111` (Rashid, electrician: has a new request waiting), `03112222222` (Imran, plumber), `03113333333` (Shabana, cleaner)
-- Admin (website at `/admin/login`, password `password123`): `03000000000`
 
-Check it works: open http://localhost:4000/api/health. It should say `{"ok":true}`.
+Check it's up: http://localhost:4000/api/health should return `{"ok":true}`.
 
-### Login: customers use email + username, workers use their number
-Nobody gets a password (except admin). 5 wrong PINs lock the account for 10 minutes (`PIN_LOCK` in `api/src/lib/rules.js`).
+### 2. Customer website
 
-- **Customers (website):** sign up with an **email and mobile number** (workers call or WhatsApp them on it after saying yes). A 4-number code is emailed to them; they type it in, then give their name, choose a **username** and make a 4-number **PIN**. After that it is just username + PIN. Forgot PIN: a code goes to the email saved on the account, then they make a new PIN. If they forget their username they can type their email or number in its place. Changing the number later (Me → Change mobile number) sends a **WhatsApp or SMS** code to the new number.
-- **Workers (worker app):** unchanged. They enter their mobile number, get a code by **WhatsApp or SMS**, fill in their work details and make a PIN. After that it is number + PIN.
-
-Each app tells the API which app it is, so a worker's number typed on the customer website (or a customer's username in the worker app) gets a clear "use the other app" message.
-
-Email codes are random, expire after 10 minutes, allow 5 wrong tries, and can be asked for again after 30 seconds (and at most 10 emails per computer per hour). Only a hash of the code is stored. A correct code becomes a 15-minute "ticket" that is used up when the account is made or the PIN is reset, so one code makes one account.
-
-How codes are sent is decided by **one setting per channel** in `api/.env`:
-
-| Setting | `demo` | real sending |
-| --- | --- | --- |
-| `OTP_EMAIL_MODE` (customers) | No email is sent. The code is always `1234` and the website shows it on screen. Handy when there is no Gmail set up. | `gmail` (the default): a real email from the Gmail account below. |
-| `OTP_SMS_MODE` (workers; customers changing number) | Default. No SMS is sent; the code is always `1234` and the app shows it on screen. | Future work: real SMS needs a paid service (Twilio or Firebase). |
-| `OTP_WHATSAPP_MODE` (workers; customers changing number) | Default. Same as above. | `twilio` or `meta`: a real WhatsApp message (see below). |
-
-### Email codes (customers)
-Codes are sent from a Gmail account using a Google **App Password** (not the account's normal password):
-1. Use a Gmail account for the project (a new one is best, not anyone's personal email). Turn on **2-Step Verification** for it.
-2. Open https://myaccount.google.com/apppasswords and create an App Password called `Mohalla`. Google shows 16 letters.
-3. Add both to `api/.env` (spaces in the App Password are fine):
-   ```
-   GMAIL_USER=the-project-account@gmail.com
-   GMAIL_APP_PASSWORD=abcd efgh ijkl mnop
-   ```
-4. Restart the API (`npm run dev` does not reload `.env` by itself).
-5. Sign up on the website with an email you can open. The code arrives in a few seconds; check Spam too.
-
-If the settings are missing the website says email codes are not set up yet; if Gmail refuses, it says the email could not be sent, and the real reason is printed in the API's terminal (`EAUTH` = wrong address or App Password; Google cancels App Passwords when the account's password is changed). Gmail limits how many emails an account can send per day, which is plenty for a class project.
-
-The demo customers' emails end in `@example.com`, a name kept for examples, so "Forgot PIN" for them sends nothing anyone can read. Make your own account to try it with a real email.
-
-### WhatsApp codes for workers (for the presentation)
-Pick **one** of these. Twilio is quicker to set up.
-
-**Option A: Twilio WhatsApp sandbox (free trial)**
-1. Sign up at twilio.com (the free trial credit is enough). Copy the **Account SID** and **Auth Token** from the console.
-2. Go to Messaging → Try it out → Send a WhatsApp message. Note the sandbox number (usually `+1 415 523 8886`) and the **join code** (e.g. `join happy-tiger`).
-3. On **every phone that will receive codes** (e.g. the presenter's phone), send that `join …` message to the sandbox number on WhatsApp. It stays joined for 3 days, so re-join before the presentation.
-4. Within 24 hours before the demo, send any message (e.g. "hi") from that phone to the sandbox. WhatsApp only lets the sandbox start a chat within 24 hours of the person's last message.
-5. In `api/.env` set `OTP_WHATSAPP_MODE=twilio`, `TWILIO_ACCOUNT_SID=…`, `TWILIO_AUTH_TOKEN=…`. Restart the API.
-
-**Option B: Meta WhatsApp Cloud API**
-1. At developers.facebook.com create an app with the WhatsApp product. Meta gives you a test number and lets you add up to 5 recipient numbers. Add the presenter's phone.
-2. Create a message template of category **Authentication** named `mohalla_code` (or set `META_WA_TEMPLATE`), and wait for it to be approved.
-3. Copy the **Phone number ID** and an **access token**. The temporary token expires after 24 hours; for the presentation, make a permanent one with a System User in Business settings.
-4. In `api/.env` set `OTP_WHATSAPP_MODE=meta`, `META_WA_ACCESS_TOKEN=…`, `META_WA_PHONE_NUMBER_ID=…`. Restart the API.
-
-If sending fails, the app tells the customer to try again or choose SMS, and the real reason is printed in the API's terminal (e.g. Twilio error 63015 = that phone hasn't joined the sandbox).
-
-### 3. Run the web app
 ```bash
 cd web
 npm install
-npm run dev                 # opens on http://localhost:5173
+npm run dev              # http://localhost:5173
 ```
-In development, Vite forwards every `/api` request to port 4000 (see `web/vite.config.js`), so the web app needs no extra settings.
 
-### 4. Run the worker app
-1. Install **Expo Go** on your phone (Play Store / App Store).
-2. Find your laptop's Wi-Fi IP address (`ipconfig` on Windows, `ipconfig getifaddr en0` on Mac). The phone and laptop must be on the same Wi-Fi.
-3. Start the app, telling it where the API is:
+The admin screens are on the same site at `/admin/login`.
+
+### 3. Worker app
+
 ```bash
 cd worker-app
 npm install
-EXPO_PUBLIC_API_URL=http://YOUR-LAPTOP-IP:4000/api npx expo start
+npx expo start
 ```
-Expo Go must support the project's Expo SDK (58). If Expo Go says the project is incompatible, update Expo Go from the store.
-On Windows PowerShell, set the variable first: `$env:EXPO_PUBLIC_API_URL="http://YOUR-LAPTOP-IP:4000/api"; npx expo start`.
 
-4. Scan the QR code with your phone's camera (iPhone) or with Expo Go (Android).
+Press `w` to open it in the browser (easiest), or scan the QR code with **Expo Go** on your phone. On a phone, the app needs your laptop's address instead of `localhost`:
 
-*Why the IP address:* on the phone, "localhost" means the phone itself, not your laptop.
+```bash
+# Mac (phone and laptop on the same Wi-Fi)
+EXPO_PUBLIC_API_URL=http://$(ipconfig getifaddr en0):4000/api npx expo start
 
-*No phone handy?* Press `w` in the Expo terminal to open the worker app in a browser. It runs the same code.
+# Windows PowerShell (find your IP with `ipconfig`)
+$env:EXPO_PUBLIC_API_URL="http://192.168.x.x:4000/api"; npx expo start
+```
+
+If Expo Go says the project is incompatible, update Expo Go (the project uses Expo SDK 58).
+
+## Environment variables
+
+Only the API has a `.env` file (`api/.env`, copied from `api/.env.example`). **Never commit it**: it's already in `.gitignore`.
+
+| Variable | Needed? | What it is |
+| --- | --- | --- |
+| `MONGO_URI` | yes | Atlas connection string, ending in `/mohalla` |
+| `JWT_SECRET` | yes | Any long random string. Used to sign login tokens. |
+| `PORT` | no | Defaults to `4000` |
+| `OTP_EMAIL_MODE` | yes | `demo` = no email sent, the code is always `1234` and shows on screen. `gmail` (the default) = real emails, which need the two settings below. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | for `gmail` mode | The project Gmail address and its App Password (see [Email codes](#email-codes)) |
+| `OTP_SMS_MODE` | no | Keep `demo` (real SMS needs a paid service) |
+| `OTP_WHATSAPP_MODE` | no | `demo`, `twilio` or `meta` (see [WhatsApp codes](#whatsapp-codes)) |
+| `TWILIO_*`, `META_WA_*` | only for real WhatsApp | Keys from Twilio or Meta |
+
+**To get going quickly, set every `OTP_*_MODE` to `demo`.** Every code is then `1234` and nothing needs to be set up apart from the database.
+
+Two settings live outside `.env`:
+- `EXPO_PUBLIC_API_URL` (worker app): where the API is. Defaults to `http://localhost:4000/api`. Set it when using a real phone (see above).
+- `VITE_API_URL` (website): only for a deployed build. In development, Vite forwards `/api` to port 4000 (`web/vite.config.js`).
+
+If you change `.env`, stop the API (Ctrl+C) and start it again.
+
+## Demo accounts
+
+`npm run seed` creates 15 customers, 56 workers (every service in every area) and jobs at every stage. **Everyone's PIN is `1234`.**
+
+| Who | Log in with | Good for |
+| --- | --- | --- |
+| Customer **Sana** | `sana` (website) | Choosing between 3 workers' prices; a price waiting for her OK |
+| Customer **Bilal** | `bilal` | A price to approve; "Is the work finished?" → pay and rate |
+| Customer **Saad** | `saad` | Answering a problem report; Me → settings |
+| Worker **Ahmed Painter** | `03261111111` (worker app) | A new request to accept; earnings; vouching |
+| Worker **Javed Plumber** | `03201111111` | His turn to send a price |
+| Worker **Naeem Sanitary Works** | `03202222222` | Adding a part with a bill photo |
+| Worker **Shabana Bibi** | `03113333333` | Confirming cash and rating the customer |
+| Worker **Faisal AC Repair** | `03271111111` | Answering a problem report |
+| Worker **Arif Rang Saaz** | `03266666666` | A brand-new worker (vouching locked) |
+| Admin | `03000000000` + password `password123` at `/admin/login` | Disputes, reports, users |
+
+- **Customers** log in with their username (first name in lower case). Their number or email (`sana@example.com`) also works.
+- **Workers** log in with their mobile number. The first four digits are the service (`0320` plumber, `0321` electrician, `0322` cleaner, `0323` carpenter, `0324` mechanic, `0325` pest control, `0326` painter, `0327` AC repair). The last seven go from `1111111` (most experienced) to `6666666` (brand new).
+
+The full list is in [DEMO-DATA.md](DEMO-DATA.md), or run `npm run demo:accounts` in `api/`.
+
+> New requests expire 4 hours after seeding and posted jobs after 24, and every demo step can only be done once. Re-seed before a demo, but warn the team first: **seeding wipes the shared database**.
+
+## Finding your way around the code
+
+### API (`api/src`)
+
+| File | What's in it |
+| --- | --- |
+| `server.js`, `app.js` | Start-up, middleware, route mounting, error handler |
+| `config.js` | Reads `.env` |
+| `lib/rules.js` | **All business rules and limits**: expiry times, dispute window, vouching, strikes, PIN lock. Unit tested. |
+| `middleware/auth.js` | `requireAuth(...roles)`: checks the JWT and the account status |
+| `models/` | `User` (customers, workers and admin, by `role`), `Job`, `Otp`, `Photo`, `others.js` (Review, Dispute, Vouch, Report) |
+| `routes/auth.js` | Sign-up, login, codes, PIN reset, change number, close account |
+| `routes/jobs.js` | The job lifecycle: requests, accept/decline, prices, completion, payment, ratings |
+| `routes/workers.js` | Search, worker profiles, availability, earnings summary |
+| `routes/disputes.js`, `admin.js`, `vouches.js`, `photos.js`, `users.js` | The rest |
+| `seed.js`, `demoData.js` | Demo data |
+
+### Customer website (`web/src`)
+
+| Path | Page |
+| --- | --- |
+| `/` | Home: pick area and service |
+| `/find/:category` | Workers, with filters |
+| `/workers/:id`, `/workers/:id/request` | Worker profile, ask them to come |
+| `/find/:category/post` | Post a job and let workers send prices |
+| `/login` | Log in (username → PIN) or sign up (email + number → code → name → username → PIN) |
+| `/jobs`, `/jobs/:id` | My jobs, the job page with the price record |
+| `/jobs/:id/finish`, `/jobs/:id/problem` | Finish (on time? cash? stars), report a problem |
+| `/me`, `/me/*` | Settings: details, PIN, mobile number, close account |
+| `/report` | Report a user |
+| `/admin` | Admin: disputes, reports, users |
+
+Pages are in `pages/`. Shared components are in `ui/kit.jsx`, all styles in `ui/app.css`, and every piece of text in `i18n.jsx`.
+
+### Worker app (`worker-app/src`)
+
+Expo Router: every file in `app/` is a screen.
+
+| File | Screen |
+| --- | --- |
+| `welcome.js`, `login.js`, `signup.js` | Welcome, log in, sign up |
+| `home.js` | "I'm working today" switch, new requests, current jobs (refreshes every 15 seconds) |
+| `request/[id].js` | A new request: accept or decline |
+| `job/[id]/index.js` | The job: visit charge → full price → do the work → get paid |
+| `job/[id]/price.js`, `part.js`, `paid.js`, `problem.js` | Send a price, add a part with a bill photo, confirm cash and rate, report a problem |
+| `near.js`, `post/[id].js` | Jobs near you (posted jobs) and sending a price |
+| `earnings.js`, `vouch.js` | Earnings and vouching |
+| `me.js`, `settings/*` | Profile, services and areas, preview, PIN, number, close account |
+
+`lib/api.js` makes every request and stores the token (SecureStore on phones). `lib/auth.js` holds the logged-in worker, `lib/i18n.js` the text, and `ui/` the shared components, colours and icon animations.
+
+## How a job works
+
+```
+customer asks a worker ──> requested ──(worker says yes)──> accepted ──(customer OKs full price)──> agreed ──(customer: work done)──> completed
+                              │                                                                       │
+                              └── declined / expired (4 h) / cancelled                  extra work and parts still need the customer's OK
+```
+
+- A customer can also **post a job**. Nearby workers send one price each, and the customer picks one (the post stays open for 24 hours).
+- The customer's address and phone number only reach the worker **after they accept** (`jobView` in `routes/jobs.js`).
+- Every price is a new entry in the job's `agreement` list. Entries can be accepted or rejected but never edited, so disputes can be judged against them. **Parts need a bill photo.**
+- Worker and customer each confirm the cash amount. Matching amounts count towards the customer's "paid in full" record.
+- **Ratings stay hidden until both sides have rated**, or until 7 days pass.
+- Problems can be reported up to 48 hours after the job; the admin rules on them and can give strikes.
+
+## Login and codes
+
+- **Customers:** sign up with email + mobile number. A code is emailed, then they pick a name, username and 4-digit PIN. After that it's username + PIN. "Forgot PIN" sends a code to their email.
+- **Workers:** mobile number + an SMS or WhatsApp code, then a PIN. After that it's number + PIN.
+- 5 wrong PINs lock the account for 10 minutes. PINs and codes are stored only as bcrypt hashes.
+
+### Email codes
+
+1. Use a dedicated Gmail account for the project and turn on 2-Step Verification.
+2. Create an App Password at https://myaccount.google.com/apppasswords.
+3. In `api/.env`: `OTP_EMAIL_MODE=gmail`, `GMAIL_USER=...`, `GMAIL_APP_PASSWORD=...`, then restart the API.
+
+The demo customers' `@example.com` emails don't exist, so to test real emails, sign up with your own address.
+
+### WhatsApp codes
+
+Optional; `demo` mode works without it.
+
+- **Twilio sandbox:** sign up at twilio.com, then go to Messaging → Try it out → WhatsApp. Each receiving phone must send the sandbox's `join ...` message first, which lasts 3 days. Set `OTP_WHATSAPP_MODE=twilio`, `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`.
+- **Meta Cloud API:** create a WhatsApp app at developers.facebook.com and an approved "Authentication" template called `mohalla_code`. Set `OTP_WHATSAPP_MODE=meta`, `META_WA_ACCESS_TOKEN` and `META_WA_PHONE_NUMBER_ID`.
+
+If sending fails, the API terminal prints the reason. For example, Twilio error 63015 means the phone hasn't joined the sandbox.
+
+## Setting up Atlas
+
+1. Create a free cluster at https://www.mongodb.com/atlas.
+2. **Database Access:** add a user with a password.
+3. **Network Access:** allow your IP address (or `0.0.0.0/0` for a class project).
+4. **Connect → Drivers:** copy the `mongodb+srv://...` string, put your password in, add `/mohalla` before the `?`, and paste it into `MONGO_URI`.
 
 ## Tests
+
 ```bash
 cd api
-npm test
+TEST_MONGO_URI="mongodb+srv://.../mohalla-test" npm test
 ```
-- `rules.test.js` checks the trust rules (no database needed).
-- `app.test.js` checks the API starts and protected routes refuse users who aren't logged in (no database needed).
-- `flow.test.js` runs a whole job end to end: request → accept → visit charge → quote → part with bill → complete → payment → ratings → dispute → ruling. It also checks customer sign-up by email code and username, forgot PIN by email (with a fake Gmail, so nothing is really sent), workers' SMS codes, settings, and reports. It needs its own database because it **wipes it**: create a second database in Atlas (e.g. `.../mohalla-test`) and run `TEST_MONGO_URI="mongodb+srv://.../mohalla-test" npm test`.
 
-## API at a glance
+- `rules.test.js` and `app.test.js` need no database.
+- `flow.test.js` runs whole journeys: a job from request to dispute ruling, sign-up and forgot PIN, settings and reports. It **wipes the database it uses**, so give it its own (`mohalla-test`) and never the shared one.
+
+## API overview
+
+All routes start with `/api`. Apart from login, search and worker profiles, they need `Authorization: Bearer <token>`.
 
 | Area | Routes |
 | --- | --- |
-| Auth | `POST /api/auth/phone` (worker: has an account?), `POST /api/auth/check` (customer: is there an account with this username?), `POST /api/auth/username/free`, `POST /api/auth/otp/request` (customer sign-up and forgot PIN: `channel: 'email'`; workers, and anyone changing number: `sms` / `whatsapp`), `POST /api/auth/otp/verify`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/pin/reset`, `GET /api/auth/me` (each takes `app: 'customer' \| 'worker'`) |
-| Workers | `GET /api/workers` (filters: category, area, maxPrice, available, female), `GET /api/workers/:id`, `PATCH /api/workers/me`, `PATCH /api/workers/me/availability`, `GET /api/workers/me/summary?period=week\|month` (earnings + vouching) |
-| Settings | `PATCH /api/users/me` (customer name, area, address), `POST /api/auth/pin/change`, `POST /api/auth/phone/change` (after an SMS / WhatsApp code with purpose `change`), `POST /api/auth/close` |
-| Posted jobs | `POST /api/jobs` with `mode: 'quotes'`, `GET /api/jobs/open` (worker: jobs near you), `GET /api/jobs/bids` (worker: my prices), `POST /api/jobs/:id/quotes`, `POST /api/jobs/:id/quotes/:quoteId/pick` |
-| Photos | `POST /api/photos` (`{ data: "data:image/jpeg;base64,…" }`), `GET /api/photos/:key` |
-| Jobs | `POST /api/jobs`, `GET /api/jobs/mine`, `GET /api/jobs/open`, `GET /api/jobs/:id`, `POST /api/jobs/:id/accept` · `decline` · `cancel` · `complete` · `payment` · `review` · `disputes` |
-| Quotes | `POST /api/jobs/:id/quotes`, `POST /api/jobs/:id/quotes/:quoteId/pick` |
-| Agreement | `POST /api/jobs/:id/agreement`, `POST /api/jobs/:id/agreement/:entryId/accept` (or `reject`) |
-| Disputes | `POST /api/disputes/:id/statements`, `GET /api/disputes/mine`, `GET /api/disputes` (admin), `POST /api/disputes/:id/ruling` (admin) |
-| Vouches | `POST /api/vouches` (`{ phone }`), `POST /api/vouches/:workerId`, `DELETE /api/vouches/:workerId` |
-| Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id`, `GET /api/admin/reports?status=open\|closed\|all`, `PATCH /api/admin/reports/:id` (close or reopen), `GET /api/disputes?status=open\|closed\|all` |
-| Reports | `POST /api/reports` (`{ againstId }` or `{ phone }`, `reason`, `safety`): a safety report pauses the account straight away only if the two had a job together |
+| Auth | `POST /auth/otp/request`, `/auth/otp/verify`, `/auth/register`, `/auth/login`, `/auth/pin/reset`, `/auth/pin/change`, `/auth/phone/change`, `/auth/close`, `GET /auth/me` |
+| Workers | `GET /workers` (category, area, maxPrice, available, female), `GET /workers/:id`, `PATCH /workers/me`, `PATCH /workers/me/availability`, `GET /workers/me/summary` |
+| Jobs | `POST /jobs`, `GET /jobs/mine`, `GET /jobs/open`, `GET /jobs/bids`, `GET /jobs/:id`, `POST /jobs/:id/accept`, `decline`, `cancel`, `complete`, `payment`, `review`, `disputes` |
+| Prices | `POST /jobs/:id/agreement`, `POST /jobs/:id/agreement/:entryId/accept` (or `reject`), `POST /jobs/:id/quotes`, `POST /jobs/:id/quotes/:quoteId/pick` |
+| Other | `/photos`, `/disputes`, `/vouches`, `/reports`, `/users/me`, `/admin/*` |
 
-Every request (except the auth routes, search and worker pages) needs the header `Authorization: Bearer <token>`, which login returns.
+## Troubleshooting
 
-## What's done and what's next
+| Problem | Fix |
+| --- | --- |
+| `Port 4000 in use` | An old API is still running: `lsof -ti :4000 \| xargs kill` |
+| "Email codes are not set up" | Set `OTP_EMAIL_MODE=demo`, or fill in the Gmail settings, then restart the API |
+| The phone app can't reach the server | Set `EXPO_PUBLIC_API_URL` to your laptop's IP, use the same Wi-Fi, and check the API is running |
+| Demo requests are missing | They expire after 4 hours: run `npm run seed` again (after telling the team) |
+| The worker app shows old code | `npx expo start -c` clears Expo's cache |
 
-Done (must-haves from the spec): login for three roles, worker profiles, search with area neighbours and filters, direct requests that expire after 4 hours, accept/decline, contact details hidden until acceptance, the two-stage agreement with amendments and parts, completion with "on time?", two-sided payment confirmation, hidden-until-both ratings, reliability counts, disputes with admin rulings and strikes, safety reports, admin badges/suspensions, English / Roman Urdu. Posted jobs with quotes and vouching rules are also in the API.
+## Next steps
 
-Also done: photo uploads (bills, problem photos, evidence, profile photos), vouching screens, assisted sign-up ("Someone is helping me"), replying to a reported problem on both sides, worker earnings.
-
-Next, in rough order:
-1. **Phone notifications** for new requests while the worker app is closed (`expo-notifications`; needs a development build, not Expo Go).
-2. **Deploy**: API to Render, web to Vercel (set `VITE_API_URL` to the Render URL + `/api`), worker app via Expo Go.
-3. A "read aloud" button for slow readers (skipped for the course project).
-4. Voice notes on job requests, if there's time after the presentation.
-
-The Roman Urdu text is a first draft (`web/src/i18n.jsx`, `worker-app/src/lib/i18n.js`). Have the team and the workers you interview fix anything that sounds off.
+- Push notifications for new requests (`expo-notifications`; needs a development build)
+- Deploying: API on Render, website on Vercel (`VITE_API_URL`), worker app through Expo
+- Real SMS, voice notes on requests, a read-aloud button
+- Native speakers should review the Roman Urdu and Urdu text (`web/src/i18n.jsx`, `worker-app/src/lib/i18n.js`)

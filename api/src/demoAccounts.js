@@ -1,5 +1,3 @@
-// Prints the demo accounts as a Markdown list (used to write DEMO-DATA.md).
-// Run with: npm run demo:accounts
 import { AREAS, CATEGORIES } from './lib/rules.js';
 import { PIN, ADMIN, SERVICE, LEVELS, CUSTOMERS, workers } from './demoData.js';
 

@@ -1,6 +1,3 @@
-// A job holds its agreement inside it. Entries are only ever added or have
-// their status changed from "proposed" to accepted/rejected: never edited or
-// deleted. That append-only list is the record disputes are judged against.
 import mongoose from 'mongoose';
 import { CATEGORIES } from '../lib/rules.js';
 
@@ -36,22 +33,18 @@ const jobSchema = new Schema({
   photos: [String], // up to 3 photos of the problem, from the customer
   voiceNoteUrl: String, // should-have; unused until uploads are added
 
-  // open      = posted job collecting quotes
-  // requested = direct request waiting for the worker
-  // accepted  = worker said yes; visit charge / quote being agreed
-  // agreed    = full quote accepted; work can happen
-  // completed = customer marked done
+  // requested/open -> accepted -> agreed -> completed (or declined / expired / cancelled)
   status: {
     type: String,
     enum: ['open', 'requested', 'accepted', 'agreed', 'completed', 'declined', 'expired', 'cancelled'],
     required: true,
   },
   expiresAt: Date,
-  acceptedAt: Date, // when the worker said yes (shown on the customer's job timeline)
+  acceptedAt: Date,
   cancelledBy: { type: Schema.Types.ObjectId, ref: 'User' },
 
   quotes: [quoteSchema],
-  agreement: [agreementEntrySchema],
+  agreement: [agreementEntrySchema], // append-only, never edited: disputes are judged on it
 
   payment: {
     workerAmount: Number,   // worker: "I was paid this much in cash"

@@ -1,10 +1,3 @@
-// Sign up, in 4 steps:
-//   1  mobile number -> code (WhatsApp or SMS)
-//   2  what work do you do?
-//   3  which areas, and your usual starting price
-//   4  your name, man/woman, photo (optional) -> a 4-number PIN
-// "Someone is helping me" adds a first screen for the helper (a shop, friend or family);
-// the code still goes to the worker's own phone, and the helper is saved on the account.
 import { useState } from 'react';
 import { View, Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -81,7 +74,7 @@ export default function Signup() {
   const verify = (code) => run(async () => {
     const res = await api('/auth/otp/verify', { method: 'POST', body: { phone, code, purpose: 'signup' } });
     setTicket(res.ticket);
-    replace('work'); // going back from "work" returns to the number, not the used code
+    replace('work');
   });
 
   const choosePhoto = (from) => run(async () => {
@@ -100,12 +93,11 @@ export default function Signup() {
       },
     });
     await signIn(res);
-    // The photo needs a login to upload, so it goes up right after the account exists.
     if (photo) {
       try {
         const url = await uploadPhoto(photo);
         await api('/workers/me', { method: 'PATCH', body: { photoUrl: url } });
-      } catch { /* they can add it later from My profile */ }
+      } catch {}
     }
     router.replace('/home');
   });

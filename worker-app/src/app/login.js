@@ -1,6 +1,3 @@
-// Log in: mobile number -> 4-number PIN. Forgot PIN: code -> new PIN.
-// The app checks the number first, so it can say "No account with this number"
-// (and offer sign up) or "This is a customer number" instead of a confusing error.
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen, TopBar, L, Btn } from '../ui/kit';

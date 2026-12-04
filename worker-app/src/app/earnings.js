@@ -1,5 +1,3 @@
-// Screen 9: My earnings. Cash this week / month, plain counts (not a made-up score),
-// the last finished jobs, and vouching for new workers (locked until 10 finished jobs).
 import { useCallback, useState } from 'react';
 import { View, RefreshControl } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -48,7 +46,6 @@ export default function Earnings() {
         </View>
       )}
     >
-      {/* week / month switch */}
       <View style={{ flexDirection: 'row', backgroundColor: C.paperDeep, borderRadius: R.pill, padding: 4 }}>
         {['week', 'month'].map((p) => {
           const on = period === p;
@@ -109,7 +106,6 @@ export default function Earnings() {
             </RiseIn>
           ))}
 
-          {/* vouching */}
           <Tap onPress={() => canOpenVouch && router.push('/vouch')} disabled={!canOpenVouch} face={canOpenVouch ? C.saffronTint : C.paperDeep} edge={canOpenVouch ? C.saffron : C.line} border={canOpenVouch ? C.saffron : C.line} radius={R.lg}>
             <View style={[row.center, { padding: 14 }]}>
               <Ico icon={canOpenVouch ? Handshake : Lock} tone={canOpenVouch ? 'saffron' : 'ink'} motion="wiggle" size={28} box={50} />

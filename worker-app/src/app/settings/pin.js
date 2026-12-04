@@ -1,5 +1,3 @@
-// Me → Change PIN: current PIN, then the new PIN twice.
-// (Forgot the current one? Log out and use "Forgot PIN?" on the log-in screen.)
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';

@@ -1,6 +1,3 @@
-// "Jobs near you" tab: jobs customers posted for anyone to price, in the worker's
-// services and areas. Send a price; the customer picks one worker.
-// Below: the prices this worker already sent and what happened to each.
 import { useCallback, useState } from 'react';
 import { View, RefreshControl } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';

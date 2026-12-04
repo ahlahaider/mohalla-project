@@ -1,6 +1,3 @@
-// The icons this app uses, imported one by one so the app only bundles these
-// (importing 'phosphor-react-native' itself would pull in all ~1,500 icons).
-// Browse more at phosphoricons.com and add a line here.
 export { WrenchIcon as Wrench } from 'phosphor-react-native/src/icons/Wrench';
 export { LightningIcon as Lightning } from 'phosphor-react-native/src/icons/Lightning';
 export { BroomIcon as Broom } from 'phosphor-react-native/src/icons/Broom';
@@ -61,8 +58,6 @@ export { BellIcon as Bell } from 'phosphor-react-native/src/icons/Bell';
 export { SealIcon as Seal } from 'phosphor-react-native/src/icons/Seal';
 export { ImagesIcon as Images } from 'phosphor-react-native/src/icons/Images';
 
-
-// Which icon (and which little movement) goes with each service — same as the website.
 import { WrenchIcon } from 'phosphor-react-native/src/icons/Wrench';
 import { LightningIcon } from 'phosphor-react-native/src/icons/Lightning';
 import { BroomIcon } from 'phosphor-react-native/src/icons/Broom';

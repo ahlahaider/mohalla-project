@@ -1,8 +1,3 @@
-// Uploading and showing photos.
-//   POST /api/photos { data: "data:image/jpeg;base64,..." }  -> { url: "/api/photos/<key>" }
-//   GET  /api/photos/:key                                    -> the image itself
-// The returned url is what gets saved on a job (bill photo, problem photo, evidence)
-// or on a worker's profile.
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import Photo, { PHOTO_TYPES, PHOTO_MAX_BYTES } from '../models/Photo.js';

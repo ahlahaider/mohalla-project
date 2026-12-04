@@ -1,7 +1,3 @@
-// Every word in the worker app as [English, Roman Urdu, Urdu script].
-// The main line follows the language toggle (English or Roman Urdu); the Urdu
-// script line sits underneath key labels, exactly like the customer website.
-// Have native speakers check the Urdu before the presentation.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { store } from './api';
 
@@ -467,8 +463,6 @@ const CATEGORY = {
   fumigator: ['Pest control', 'Keeray maar spray', 'کیڑے مار اسپرے'],
 };
 
-// The problem chips customers pick on the website (same list as web/src/i18n.jsx),
-// so the worker sees the same words, in their own language.
 export const PROBLEMS = {
   plumber: [['Tap leaking', 'Nalka tapak raha hai', 'نلکا ٹپک رہا ہے'], ['Pipe leaking', 'Pipe leak', 'پائپ لیک'], ['Drain blocked', 'Nali band hai', 'نالی بند ہے'], ['Tank or motor', 'Tanki ya motor', 'ٹینکی یا موٹر']],
   electrician: [['Fan not working', 'Pankha nahi chal raha', 'پنکھا نہیں چل رہا'], ['Light or switch', 'Light ya switch', 'لائٹ یا سوئچ'], ['Wiring', 'Wiring', 'وائرنگ'], ['Power keeps going', 'Bijli baar baar jaati hai', 'بجلی بار بار جاتی ہے']],

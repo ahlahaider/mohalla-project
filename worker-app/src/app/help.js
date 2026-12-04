@@ -1,4 +1,3 @@
-// Help: how Mohalla works for workers, the fair rules and the help line. Opened from Me.
 import { View, Linking } from 'react-native';
 import { Screen, TopBar, Say, L, P, Btn, Card, row } from '../ui/kit';
 import { Ico } from '../ui/motion';
@@ -6,7 +5,6 @@ import { Bell, Hourglass, Receipt, Money, HandCoins, Star, ShieldCheck, Phone } 
 import { useLang } from '../lib/i18n';
 import { C } from '../ui/theme';
 
-// Fill in the team's help line before the presentation (e.g. '03001234567').
 const HELP_PHONE = '';
 
 export default function Help() {

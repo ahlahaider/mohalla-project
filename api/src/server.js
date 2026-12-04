@@ -1,4 +1,3 @@
-// Entry point: connect to MongoDB, then start the API.
 import mongoose from 'mongoose';
 import { app } from './app.js';
 import { config } from './config.js';
@@ -11,8 +10,6 @@ if (!config.mongoUri) {
 
 await mongoose.connect(config.mongoUri);
 console.log('Connected to MongoDB');
-// Brings the database's indexes in line with the models (e.g. phone became
-// optional for customers, username and email were added).
 await User.syncIndexes();
 
 app.listen(config.port, () => console.log(`Mohalla API on http://localhost:${config.port}`));

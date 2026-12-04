@@ -1,7 +1,3 @@
-// Screen 5: Worker job page. The same price record the customer sees, as 4 steps:
-//   1 Visit charge (or skip)  2 Full work price  3 Do the work (parts, extra work)  4 Get paid
-// Every price waits for the customer's OK; "said No" lets the worker send a new one.
-// It refreshes every 15 seconds so the customer's answers show up by themselves.
 import { useCallback, useEffect, useState } from 'react';
 import { View, Image, Linking } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -71,7 +67,6 @@ export default function JobPage() {
         </Box>
       )}
 
-      {/* address and contact: only after saying yes */}
       {CONTACT.includes(job.status) && job.address && <ContactCard job={job} l={l} />}
 
       <ProblemCard job={job} p={p} l={l} />
@@ -131,7 +126,6 @@ function ContactCard({ job, l }) {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          {/* Customers who signed up with only an email have no number to call. */}
           {phone && <Action icon={Phone} label={t('call')} face={C.saffron} edge={C.saffronDeep} ink={C.ink} motion="ring" onPress={() => open(`tel:${phone}`)} />}
           {phone && <Action icon={WhatsappLogo} label={t('whatsapp')} face={C.wa} edge={C.waDeep} ink="#fff" motion="wiggle" onPress={() => open(`https://wa.me/92${phone.slice(1)}`)} />}
           <Action icon={MapTrifold} label={t('map')} face={C.card} edge={C.line} ink={C.ink} motion="roll" onPress={() => open(mapUrl)} />
@@ -283,7 +277,6 @@ function Step({ n, state, title, ur, children, last }) {
   );
 }
 
-// One price in the record: amount, what it's for, and the customer's answer.
 function Entry({ e, name, l, onBill }) {
   const { t } = l;
   const status = {
@@ -317,7 +310,6 @@ function Entry({ e, name, l, onBill }) {
   );
 }
 
-// ---------- a reported problem: both sides' words, and room to answer ----------
 function DisputeCard({ job, name, l, onSent }) {
   const { t, u } = l;
   const d = job.dispute;

@@ -1,5 +1,3 @@
-// A posted job: see the problem and the customer, then send your full price.
-// If the customer picks you, it becomes a normal job (with the address) on your Jobs tab.
 import { useCallback, useState } from 'react';
 import { View, Image, ScrollView } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -75,7 +73,6 @@ export default function PostedJob() {
         </View>
       )}
 
-      {/* the job */}
       <Card>
         <View style={{ gap: 12 }}>
           <View style={row.center}>
@@ -97,7 +94,6 @@ export default function PostedJob() {
         </View>
       </Card>
 
-      {/* the customer */}
       {cust && (
         <Card pad={14}>
           <View style={row.center}>
@@ -112,7 +108,6 @@ export default function PostedJob() {
         </Card>
       )}
 
-      {/* send a price */}
       {open && !job.myQuote && (
         <View style={{ gap: 14 }}>
           <L k="sendYourPrice" size={20} weight="heavy" />

@@ -1,7 +1,3 @@
-// End-to-end test of the whole job flow against a real database.
-// Skipped unless TEST_MONGO_URI is set, because it WIPES that database.
-// Use a separate Atlas database just for tests, e.g. .../mohalla-test
-//   TEST_MONGO_URI="mongodb+srv://.../mohalla-test" npm test
 import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
@@ -23,8 +19,6 @@ let base;
 
 before(async () => {
   if (!uri) return;
-  // Tests never send real messages, whatever .env says: codes are shown instead
-  // (one test below checks real email sending with a fake Gmail).
   Object.assign(config.otp, { emailMode: 'demo', smsMode: 'demo', whatsappMode: 'demo' });
   await mongoose.connect(uri);
   await User.syncIndexes();
@@ -56,14 +50,12 @@ async function call(method, path, token, body, expect = [200, 201]) {
   return data;
 }
 
-// Customer sign-up on the website: email + number -> email code -> name, username, PIN.
 async function customerSignUp(email, phone, body) {
   const sent = await call('POST', '/auth/otp/request', null, { email, phone, channel: 'email', app: 'customer' });
   const { ticket } = await call('POST', '/auth/otp/verify', null, { challengeId: sent.challengeId, code: sent.demoCode });
   return call('POST', '/auth/register', null, { role: 'customer', ...body, ticket });
 }
 
-// Worker sign-up in the app: number -> SMS code (demo mode returns it) -> details.
 async function signUp(phone, body) {
   const sent = await call('POST', '/auth/otp/request', null, { phone, channel: 'sms', app: body.role });
   const { ticket } = await call('POST', '/auth/otp/verify', null, { phone, code: sent.demoCode });
@@ -71,7 +63,6 @@ async function signUp(phone, body) {
 }
 
 test('a direct job goes from request to rating, then a dispute is ruled', opts, async () => {
-  // Customer signs up: email + number -> email code (demo mode returns it) -> name + username + PIN.
   const check = await call('POST', '/auth/check', null, { username: 'sana', app: 'customer' });
   assert.equal(check.registered, false);
   const sent = await call('POST', '/auth/otp/request', null, { email: ' Sana@Example.com ', phone: '0300-1111111', channel: 'email', app: 'customer' });
@@ -225,7 +216,6 @@ test('5 wrong PINs lock the account; an email code sets a new PIN', opts, async 
   assert.equal(locked.code, 'pin_locked');
   await call('POST', '/auth/login', null, { username: 'ayesha', pin: '2468', app: 'customer' }, 423); // even the right PIN waits
 
-  // The code goes to the email saved on the account, whatever else is sent.
   const sent = await call('POST', '/auth/otp/request', null, { username: 'ayesha', email: 'attacker@example.com', channel: 'email', purpose: 'reset', app: 'customer' });
   assert.equal(sent.recipient, 'a***@example.com');
   assert.equal((await Otp.findById(sent.challengeId)).email, 'ayesha@example.com');
@@ -351,7 +341,6 @@ test('settings: change PIN, change number, save details, close account', opts, a
   const saved = await call('PATCH', '/users/me', c.token, { name: 'Ayesha K', area: 'dha', address: 'Flat 2, Street 1' });
   assert.equal(saved.user.address, 'Flat 2, Street 1');
 
-  // Moving to a new number: an SMS / WhatsApp code goes to the new number, which must be free.
   await call('POST', '/auth/otp/request', null, { phone: '03001111111', channel: 'sms', purpose: 'change', app: 'customer' }, 409);
   const sent = await call('POST', '/auth/otp/request', null, { phone: '03005555555', channel: 'whatsapp', purpose: 'change', app: 'customer' });
   const { ticket } = await call('POST', '/auth/otp/verify', null, { phone: '03005555555', purpose: 'change', code: sent.demoCode });

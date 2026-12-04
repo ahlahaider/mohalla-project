@@ -1,8 +1,3 @@
-// The list of pages. Each <Route> maps a web address to a screen.
-//
-// Screens 1–3 (home, results, worker profile) and Help work WITHOUT an account.
-// Everything else is wrapped in <NeedLogin>, which sends the person to /login
-// with ?returnTo=<this page>, so they come straight back after logging in.
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import { useLang } from './i18n.jsx';
@@ -42,11 +37,9 @@ const customer = (page) => <NeedLogin>{page}</NeedLogin>;
 export default function App() {
   return (
     <Routes>
-      {/* admin keeps its own desktop layout and password login */}
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
 
-      {/* the customer app: one phone-sized column */}
       <Route path="*" element={(
         <div className="app">
           <Routes>
